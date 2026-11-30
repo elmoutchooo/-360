@@ -1,0 +1,48 @@
+ALTARYS SAV - Plateforme de suivi de chantier en visite 360°
+=============================================================
+
+Contenu
+  serveur.py        le serveur (un seul fichier, Python 3.9 ou plus, aucune installation en plus)
+  web/              les pages : index.html (clients), admin.html (administration), assets/ (logo)
+  donnees/          cree au premier demarrage : la base et toutes les photos. A SAUVEGARDER.
+
+Demarrer
+  cd plateforme
+  python3 serveur.py              (ou : python3 serveur.py --port 80)
+  Clients         : http://ADRESSE:8080/
+  Administration  : http://ADRESSE:8080/admin
+  Au premier passage sur /admin, creez le compte principal, puis ajoutez l'equipe dans "Equipe".
+
+Reprendre la villa de demonstration deja preparee (une seule fois)
+  python3 serveur.py --importer ../villas/villa-demo.json ../web/tours/villa-demo
+
+Utilisation
+  1. Villas > Nouvelle villa : le code d'acces du client est genere aussitot.
+  2. Dans la villa > Nouvelle visite : choisir la date.
+  3. Deposer les photos 360° (JPEG de la camera). Le navigateur prepare les tailles web et retire le GPS.
+  4. Nommer les espaces, choisir celui de depart.
+  5. Relier les espaces : cliquer au sol dans la vue 360°, choisir la destination, "Ajouter le cercle".
+  6. "Publier la visite" : le client la voit. Tant qu'elle est en brouillon, il ne voit rien.
+  7. Envoyer le code au client ("Copier le message pour le client").
+
+Fonctions du suivi
+  - SAV : le client touche un endroit dans sa visite et decrit le probleme ; la demande arrive dans l'onglet "SAV"
+    de l'administration, ou l'on repond et change le statut (Recue, En cours, Reglee).
+  - Points d'info : dans une visite, mode "Points d'info", cliquer sur un element et ecrire le commentaire.
+  - Plan : ajouter l'image du plan dans la fiche de la villa, puis placer chaque espace sur le plan dans la visite.
+  - Avant / apres : donner le MEME NOM a un espace d'une visite a l'autre, et regler sa "vue d'arrivee" vers le meme
+    repere (une fenetre, une porte). Le client change alors de date en gardant le meme regard.
+  - Phase du chantier, avancement, documents PDF du client, bouton WhatsApp, derniere connexion du client.
+  - Francais / anglais : ecrire "Entree | Entrance" pour qu'un nom ou un texte s'affiche dans la langue du client.
+  - Creer des villas en nombre : "Importer une liste" dans Villas, ou deposer donnees/a-importer.txt (une villa par ligne).
+
+Securite
+  - Un code n'ouvre qu'une villa ; les photos ne sont servies qu'au client de cette villa ou a un administrateur.
+  - Huit codes faux en dix minutes bloquent l'adresse pendant dix minutes.
+  - "Generer un nouveau code" coupe immediatement l'ancien.
+  - Pour un acces depuis Internet, placer le serveur derriere HTTPS (nom de domaine + certificat,
+    par exemple avec Caddy ou nginx en proxy vers le port 8080, en transmettant X-Forwarded-Proto).
+    Sans HTTPS, codes et mots de passe circulent en clair.
+
+Mot de passe administrateur oublie
+  Un autre membre de l'equipe retire le compte et le recree dans "Equipe".

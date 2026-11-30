@@ -1,0 +1,28 @@
+ALTARYS SAV - Suivi de chantier en visite 360°
+================================================
+
+Contenu
+  web/      le site a mettre en ligne tel quel (hebergement simple, HTTPS obligatoire)
+  villas/   les fiches des villas, EN CLAIR, avec le code de chaque client. Ne jamais les mettre en ligne.
+  outils/   creer_acces.py : chiffre une fiche et cree l'acces du client
+
+Voir le site sur cet ordinateur
+  Terminal :  cd ~/Documents/360+/web && python3 -m http.server 8000
+  Puis ouvrir http://localhost:8000   (code de la villa demo : voir villas/villa-demo.json)
+  Un double-clic sur index.html ne suffit pas : le navigateur bloque la lecture des fichiers.
+
+Comment l'acces fonctionne
+  Chaque client recoit un code. Ce code dechiffre la fiche de SA villa et rien d'autre.
+  Sans code, la fiche est illisible et le dossier des photos est introuvable.
+  Sur l'hebergement, desactiver l'affichage de la liste des dossiers.
+
+Ajouter une villa ou une nouvelle visite
+  1. Photos 360° en trois tailles dans web/tours/<dossier>/<date>/ :
+     sNN_hi.jpg (8192 px), sNN_lo.jpg (4096 px), sNN_pv.jpg (1280 px), sans donnees GPS.
+  2. Copier villas/villa-demo.json, changer le nom, retirer "code" et "base" (ils seront generes),
+     decrire les scenes. Un lien = ["scene d'arrivee", yaw, pitch] : la position du cercle au sol.
+     Pour trouver yaw et pitch : ouvrir le site avec #reglage au bout de l'adresse et cliquer au sol.
+  3. python3 outils/creer_acces.py villas/ma-villa.json web     (necessite : pip install cryptography)
+  4. Remettre web/ en ligne et donner le code affiche au client.
+
+Champs facultatifs d'une visite : "etape" (texte libre) et "avancement" (0 a 100) s'affichent sous le titre.

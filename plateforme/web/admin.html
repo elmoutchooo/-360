@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administration – ALTARYS SAV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noir:#000; --fond:#0c0b09; --carte:#15130f; --trait:#f1e6cf1f; --trait2:#f1e6cf38;
+  --ivoire:#f1e6cf; --or:#c9a76a; --pierre:#a39a88; --alerte:#e6a088; --ok:#a9c79a;
+  --titre:"Cinzel","Trajan Pro",Georgia,serif;
+  --texte:"Jost","Avenir Next","Century Gothic","Segoe UI",sans-serif;
+  --doux:cubic-bezier(.22,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--fond)}
+body{min-height:100vh;color:var(--ivoire);font-family:var(--texte);font-weight:300;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:1px solid var(--or);outline-offset:2px}
+[hidden]{display:none!important}
+
+.tete{display:flex;align-items:center;gap:28px;padding:16px 32px;border-bottom:1px solid var(--trait);background:var(--noir);position:sticky;top:0;z-index:5}
+.tete img{height:40px;display:block}
+.tete nav{display:flex;gap:4px;flex:1}
+.tete nav a{padding:8px 14px;text-decoration:none;color:var(--pierre);border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.tete nav a:hover{color:var(--ivoire)}
+.tete nav a[aria-current=page]{color:var(--ivoire);border-color:var(--or)}
+.tete .moi{color:var(--pierre);font-size:15px}
+main{max-width:1180px;margin:0 auto;padding:36px 32px 80px}
+
+h1{font-family:var(--titre);font-weight:400;font-size:30px;letter-spacing:.08em;line-height:1.2}
+h2{font-weight:400;font-size:19px;margin-bottom:14px}
+.haut{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.fil{display:inline-block;margin-bottom:10px;color:var(--pierre);text-decoration:none;font-size:15px}
+.fil:hover{color:var(--or)}
+.sous{color:var(--pierre)}
+.petit{font-size:14.5px;color:var(--pierre)}
+
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border:1px solid var(--trait2);white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
+.b:hover:not(:disabled){border-color:var(--or)}
+.b.p{background:var(--or);border-color:var(--or);color:#000;font-weight:400}
+.b.p:hover:not(:disabled){background:#d9ba80}
+.b.d{color:var(--alerte)}
+.b.d:hover:not(:disabled){border-color:var(--alerte)}
+.b.s{height:34px;padding:0 12px;font-size:14.5px}
+.b:disabled{opacity:.45;cursor:default}
+.rang{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+label.ch{display:block}
+label.ch>span{display:block;font-size:14.5px;color:var(--pierre);margin-bottom:6px}
+input[type=text],input[type=password],input[type=date],input[type=number],select{width:100%;height:42px;padding:0 12px;background:#0006;border:1px solid var(--trait2);border-radius:0;transition:border-color .2s}
+textarea{width:100%;min-height:220px;padding:10px 12px;background:#0006;border:1px solid var(--trait2);border-radius:0;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--or)}
+input[type=date]{color-scheme:dark}
+select option{background:#15130f}
+.grille{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+
+.bloc{background:var(--carte);border:1px solid var(--trait);padding:24px;margin-bottom:22px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:400;font-size:14.5px;color:var(--pierre);padding:0 14px 10px;border-bottom:1px solid var(--trait2)}
+td{padding:16px 14px;border-bottom:1px solid var(--trait);vertical-align:middle}
+tr.lien{cursor:pointer;transition:background .15s}
+tr.lien:hover{background:#f1e6cf0a}
+td .nom{font-weight:400;font-size:17px}
+.code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;font-size:15px}
+.code.grand{font-size:26px;color:var(--or);letter-spacing:.12em}
+.etat{display:inline-flex;align-items:center;gap:7px;font-size:14.5px}
+.etat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pierre)}
+.etat.oui::before{background:var(--ok)}
+.vide{padding:44px 20px;text-align:center;color:var(--pierre)}
+
+/* connexion */
+.porte{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;background:var(--noir)}
+.porte img{width:min(420px,80vw);margin-bottom:40px}
+.porte form{width:min(360px,100%);display:grid;gap:16px}
+.porte p.intro{color:var(--pierre);margin-bottom:4px}
+.msg{min-height:24px;font-size:15px;color:var(--alerte)}
+
+/* visite */
+#depot{border:1px dashed var(--trait2);padding:30px 20px;text-align:center;transition:border-color .2s,background .2s;cursor:pointer}
+#depot.sur{border-color:var(--or);background:#c9a76a12}
+#depot strong{font-weight:400;font-size:17px;display:block;margin-bottom:4px}
+#file{margin-top:14px;display:grid;gap:8px}
+#file .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+#file .l.err{color:var(--alerte)}
+#file .jauge{height:2px;background:var(--trait2)}
+#file .jauge b{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
+
+.atelier{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
+#espaces{display:grid;gap:8px;list-style:none}
+#espaces li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:8px;border:1px solid var(--trait);background:#0005;cursor:pointer;transition:border-color .2s}
+#espaces li:hover{border-color:var(--trait2)}
+#espaces li[aria-selected=true]{border-color:var(--or)}
+#espaces .vig{height:56px;background:#1c1915 center/420% auto no-repeat}
+#espaces input[type=text]{height:32px;padding:0 8px;font-size:15px}
+#espaces .outils{display:flex;gap:4px;margin-top:6px;align-items:center}
+#espaces .outils button{height:24px;min-width:26px;padding:0 6px;font-size:13px;border:1px solid var(--trait);color:var(--pierre)}
+#espaces .outils button:hover:not(:disabled){border-color:var(--or);color:var(--ivoire)}
+#espaces .outils button:disabled{opacity:.3}
+#espaces .outils .dep[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+#espaces .outils .sup{margin-left:auto}
+#espaces .outils .sup:hover{border-color:var(--alerte)!important;color:var(--alerte)!important}
+
+.vue{position:relative;background:#000;border:1px solid var(--trait)}
+.vue canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;cursor:grab}
+.vue .conseil{position:absolute;left:0;right:0;top:0;padding:10px 14px;font-size:14.5px;background:linear-gradient(#000b,#0000);pointer-events:none}
+.fiche{margin-top:14px;display:grid;gap:14px}
+.pose{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border:1px solid var(--or);background:#c9a76a10}
+.pose select{width:auto;min-width:200px;flex:1}
+#cercles{list-style:none;display:grid;gap:6px}
+#cercles li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--trait)}
+#cercles li[aria-selected=true]{border-color:var(--or)}
+
+.vue{overflow:hidden}
+.calque{position:absolute;inset:0;pointer-events:none}
+.pi{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;display:grid;place-items:center;font:italic 500 14px/1 Georgia,serif;background:#000b;border:1px solid var(--ivoire)}
+.pi.sav{background:var(--or);color:#000;font-style:normal;border-color:#000}
+.pi.neuf{border-color:var(--or);color:var(--or)}
+.modes{display:flex;gap:0;margin-bottom:10px}
+.modes button{height:36px;padding:0 14px;border:1px solid var(--trait2);color:var(--pierre);font-size:15px}
+.modes button+button{border-left:0}
+.modes button[aria-pressed=true]{border-color:var(--or);color:var(--ivoire);background:#c9a76a14}
+.pose input[type=text]{flex:1;min-width:200px}
+.planEd{margin-top:22px}
+.pl{position:relative;border:1px solid var(--trait);cursor:crosshair;line-height:0}
+.pl img{width:100%;height:auto}
+.pl .pt{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ivoire);border:2px solid #000;pointer-events:none}
+.pl .pt.ici{background:var(--or);box-shadow:0 0 0 4px #c9a76a66}
+.apercuPlan{max-width:420px;border:1px solid var(--trait);margin-bottom:14px;display:block;width:100%;height:auto}
+.docs{list-style:none;display:grid;gap:6px;margin-bottom:16px}
+.docs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--trait)}
+.sav{display:grid;gap:14px}
+.sav article{background:var(--carte);border:1px solid var(--trait);padding:20px;display:grid;gap:12px}
+.sav article.reglee{opacity:.6}
+.sav .ent{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.sav .tx{font-size:17px;white-space:pre-line}
+.sav select{width:auto}
+.sav .rep{display:flex;gap:10px;flex-wrap:wrap}
+.sav .rep input{flex:1;min-width:220px}
+.pastille{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;background:var(--or);color:#000;font-size:13px;font-weight:400;text-align:center;border-radius:10px}
+.groupe{margin-bottom:26px}
+.groupe>header{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:10px}
+.groupe>header a{font-family:var(--titre);font-size:20px;letter-spacing:.08em;text-decoration:none}
+.groupe>header a:hover{color:var(--or)}
+.masse{display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start}
+.masse .pl{cursor:crosshair}
+.masse .pl a{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--ivoire);color:#000;border:2px solid #000;display:grid;place-items:center;font:500 12px/1 var(--texte);text-decoration:none;transition:transform .15s}
+.masse .pl a:hover{transform:scale(1.2)}
+.masse .pl a.ici{background:var(--or)}
+.lots{list-style:none;display:grid;gap:4px;max-height:520px;overflow:auto}
+.lots button{width:100%;text-align:left;padding:8px 10px;border:1px solid var(--trait);display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.lots button[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+.lots .petit{font-size:13px}
+.coches{display:grid;gap:6px;max-height:320px;overflow:auto;padding:4px 2px}
+.coches label{display:flex;gap:10px;align-items:center}
+.coches input{width:16px;height:16px;accent-color:#c9a76a}
+.sav .phs{display:flex;gap:12px;flex-wrap:wrap}
+.sav .phs figure{margin:0;width:150px}
+.sav .phs img{width:150px;height:104px;object-fit:cover;display:block;border:1px solid var(--trait2)}
+.sav .phs figcaption{font-size:13px;color:var(--pierre);margin-top:4px}
+.sav .cf{color:var(--ok);font-size:15px}
+.bord{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start}
+.bord dl{display:grid;grid-template-columns:1fr auto;gap:10px 16px}
+.bord dt{color:var(--pierre)}
+.bord dd{font-weight:400;text-align:right}
+.bord ul{list-style:none;display:grid;gap:2px}
+.bord li a{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--trait);text-decoration:none}
+.bord li a:hover{color:var(--or)}
+@media (max-width:860px){.masse{grid-template-columns:1fr}}
+dialog.large{width:min(900px,calc(100vw - 32px))}
+dialog{margin:auto;background:var(--carte);color:var(--ivoire);border:1px solid var(--trait2);padding:28px;width:min(460px,calc(100vw - 32px))}
+dialog::backdrop{background:#000b}
+dialog h2{font-size:21px}
+dialog form{display:grid;gap:16px}
+dialog .rang{justify-content:flex-end;margin-top:6px}
+#bulle{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ivoire);color:#000;padding:10px 18px;font-weight:400;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--doux);z-index:20}
+#bulle.vu{opacity:1;transform:translate(-50%,0)}
+#bulle.err{background:var(--alerte)}
+
+@media (max-width:860px){
+  .tete{padding:12px 16px;gap:14px;flex-wrap:wrap}
+  .tete img{height:32px}
+  main{padding:24px 16px 60px}
+  .atelier{grid-template-columns:1fr}
+  th.x,td.x{display:none}
+  .bloc{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="racine"></div>
+<div id="bulle" role="status"></div>
+
+<script>
+(()=>{'use strict';
+/* ---------------------------------------------------------------- outils */
+const h=(t,a={},...k)=>{const e=document.createElement(t);
+  for(const [x,v] of Object.entries(a||{})){
+    if(x.startsWith('on')) e.addEventListener(x.slice(2),v);
+    else if(x==='class') e.className=v;
+    else if(v===true) e.setAttribute(x,'');
+    else if(v!==false&&v!=null) e.setAttribute(x,v);
+  }
+  e.append(...k.flat(3).filter(x=>x!=null&&x!==false));return e};
+const racine=document.getElementById('racine');
+let moi=null;
+
+async function api(methode,url,corps){
+  const o={method:methode,credentials:'same-origin',headers:{'X-Altarys':'1'}};
+  if(corps instanceof Blob){o.body=corps;o.headers['Content-Type']='image/jpeg'}
+  else if(corps!==undefined){o.body=JSON.stringify(corps);o.headers['Content-Type']='application/json'}
+  let r; try{r=await fetch(url,o)}catch(e){throw new Error('Connexion au serveur impossible.')}
+  let d={}; try{d=await r.json()}catch(e){}
+  if(r.status===401&&moi){moi=null;demarrer();throw new Error(d.erreur||'Session expirée.')}
+  if(!r.ok) throw new Error(d.erreur||'Erreur du serveur.');
+  return d;
+}
+let minuterie;
+function bulle(texte,err){const b=document.getElementById('bulle');b.textContent=texte;b.className='vu'+(err?' err':'');clearTimeout(minuterie);minuterie=setTimeout(()=>b.className='',err?4200:2200)}
+const essayer=async(f)=>{try{return await f()}catch(e){bulle(e.message,true)}};
+async function copier(texte,quoi){
+  try{await navigator.clipboard.writeText(texte)}
+  catch(e){const t=h('textarea',{style:'position:fixed;opacity:0'});t.value=texte;document.body.append(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  bulle(quoi+' copié');
+}
+const dateFr=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+const aujourdhui=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const champ=(libelle,attrs)=>h('label',{class:'ch'},h('span',{},libelle),h('input',attrs));
+
+function dialogue(titre,contenu,valider,surOk,danger){
+  return new Promise(fin=>{
+    const msg=h('p',{class:'msg'});
+    const ok=h('button',{class:'b '+(danger?'d':'p'),type:'submit'},valider);
+    const f=h('form',{method:'dialog',onsubmit:async e=>{e.preventDefault();ok.disabled=true;msg.textContent='';
+        try{const r=await surOk(new FormData(f));d.close();d.remove();fin(r===undefined?true:r)}catch(err){msg.textContent=err.message;ok.disabled=false}}},
+      h('h2',{},titre),contenu,msg,
+      h('div',{class:'rang'},h('button',{class:'b',type:'button',onclick:()=>{d.close();d.remove();fin(null)}},'Annuler'),ok));
+    const d=h('dialog',{},f);
+    d.addEventListener('cancel',()=>{d.remove();fin(null)});
+    document.body.append(d);d.showModal();
+  });
+}
+const confirmer=(titre,texte,bouton)=>dialogue(titre,h('p',{class:'sous'},texte),bouton,async()=>true,true);
+
+/* ---------------------------------------------------------------- porte d'entrée */
+function porte(premier){
+  const msg=h('p',{class:'msg',role:'alert'});
+  const f=h('form',{onsubmit:async e=>{e.preventDefault();msg.textContent='';
+      const d=Object.fromEntries(new FormData(f));
+      try{await api('POST',premier?'/api/admin/premier':'/api/admin/connexion',d);demarrer()}catch(err){msg.textContent=err.message}}},
+    premier&&h('p',{class:'intro'},'Première mise en route. Créez le compte de l’administrateur principal ; vous ajouterez votre équipe ensuite.'),
+    champ('Nom',{type:'text',name:'nom',required:true,autocomplete:'username',autofocus:true}),
+    champ(premier?'Mot de passe (8 caractères au moins)':'Mot de passe',{type:'password',name:'mdp',required:true,minlength:premier?8:null,autocomplete:premier?'new-password':'current-password'}),
+    h('button',{class:'b p',type:'submit'},premier?'Créer le compte':'Se connecter'),msg);
+  racine.replaceChildren(h('div',{class:'porte'},h('img',{src:'/assets/logo.png',alt:'ALTARYS SAV Group'}),f));
+}
+
+/* ---------------------------------------------------------------- cadre */
+let vue, nettoyage=null;
+function cadre(){
+  vue=h('main');
+  racine.replaceChildren(
+    h('header',{class:'tete'},
+      h('a',{href:'#villas'},h('img',{src:'/assets/logo-s.png',alt:'ALTARYS SAV'})),
+      h('nav',{},h('a',{href:'#villas','data-r':'villa'},'Villas'),h('a',{href:'#bord','data-r':'bord'},'Tableau de bord'),h('a',{href:'#sav','data-r':'sav'},'SAV',h('span',{id:'pastille'})),h('a',{href:'#equipe','data-r':'equipe'},'Équipe')),
+      h('span',{class:'moi'},moi.nom),
+      h('button',{class:'b s',onclick:async()=>{await essayer(()=>api('POST','/api/admin/deconnexion'));moi=null;demarrer()}},'Se déconnecter')),
+    vue);
+}
+function route(){
+  if(!moi) return;
+  if(nettoyage){nettoyage();nettoyage=null}
+  const r=location.hash.slice(1)||'villas', m=r.match(/^(villa|visite|projet)-(\d+)$/);
+  document.querySelectorAll('.tete nav a').forEach(a=>a.setAttribute('aria-current',(r==='equipe'?'equipe':r==='sav'?'sav':r==='bord'?'bord':'villa')===a.dataset.r?'page':'false'));
+  pastille();
+  vue.replaceChildren(h('p',{class:'sous'},'Chargement…'));
+  essayer(()=> m?(m[1]==='villa'?pageVilla(+m[2]):m[1]==='projet'?pageProjet(+m[2]):pageVisite(+m[2])) : r==='equipe'?pageEquipe():r==='sav'?pageSav():r==='bord'?pageBord():pageVillas());
+}
+addEventListener('hashchange',route);
+async function pastille(){try{const e=await api('GET','/api/admin/etat'),p=document.getElementById('pastille');if(p){p.className=e.sav?'pastille':'';p.textContent=e.sav||''}}catch(e){}}
+const quand=ts=>{if(!ts)return 'Jamais';const j=Math.floor((Date.now()/1000-ts)/86400);
+  return j<1?'Aujourd’hui':j<2?'Hier':j<30?`Il y a ${j} jours`:new Date(ts*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+const poids=n=>n>1048576?(n/1048576).toFixed(1)+' Mo':Math.max(1,Math.round(n/1024))+' Ko';
+async function enJpeg(fichier,maxi){
+  let b; try{b=await createImageBitmap(fichier)}catch(e){throw new Error('Image illisible. Utilisez un fichier JPEG ou PNG.')}
+  const k=Math.min(1,maxi/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+}
+
+/* ---------------------------------------------------------------- villas */
+async function pageVillas(){
+  const villas=await api('GET','/api/admin/villas');
+  const creer=()=>dialogue('Nouvelle villa',[
+      champ('Nom de la villa',{type:'text',name:'nom',required:true,placeholder:'Villa Palmeraie 12',autofocus:true}),
+      champ('Client (facultatif)',{type:'text',name:'client',placeholder:'M. et Mme …'})],
+    'Créer la villa',async fd=>{const v=await api('POST','/api/admin/villas',Object.fromEntries(fd));location.hash='villa-'+v.id});
+  const importer=()=>dialogue('Importer une liste de villas',[
+      h('label',{class:'ch'},h('span',{},'Une villa par ligne. Pour indiquer le client, ajoutez-le après un point-virgule.'),
+        h('textarea',{name:'liste',required:true,placeholder:'Villa 01 ; M. et Mme Alami\nVilla 02\nVilla 03 ; Mme Bennani',autofocus:true})),
+      h('p',{class:'petit'},'Les villas dont le nom existe déjà sont ignorées. Chaque nouvelle villa reçoit son code d’accès.')],
+    'Créer les villas',async fd=>{
+      const connus=new Set(villas.map(v=>v.nom.trim().toLowerCase()));let n=0,deja=0;
+      for(const ligne of String(fd.get('liste')).split(/\r?\n/)){
+        const [nom,client='']=ligne.split(/[;\t]/).map(x=>x.trim());
+        if(!nom) continue;
+        if(connus.has(nom.toLowerCase())){deja++;continue}
+        await api('POST','/api/admin/villas',{nom,client});connus.add(nom.toLowerCase());n++;
+      }
+      await pageVillas();bulle(`${n} villa${n>1?'s':''} créée${n>1?'s':''}`+(deja?`, ${deja} déjà présente${deja>1?'s':''}`:''));
+    });
+  const projets=await api('GET','/api/admin/projets');
+  const nouveauProjet=()=>dialogue('Nouveau projet',champ('Nom du projet',{type:'text',name:'nom',required:true,placeholder:'Little Mountain',autofocus:true}),
+    'Créer le projet',async fd=>{const x=await api('POST','/api/admin/projets',Object.fromEntries(fd));location.hash='projet-'+x.id});
+  const groupes=projets.map(p=>({p,l:villas.filter(v=>v.projet_id===p.id)})), libres=villas.filter(v=>!projets.some(p=>p.id===v.projet_id));
+  vue.replaceChildren(
+    h('div',{class:'haut'},h('div',{},h('h1',{},'Villas'),h('p',{class:'sous'},villas.length?`${villas.length} villa${villas.length>1?'s':''} suivie${villas.length>1?'s':''}`+(projets.length?`, ${projets.length} projet${projets.length>1?'s':''}`:''):'')),
+      h('div',{class:'rang'},h('button',{class:'b',onclick:nouveauProjet},'Nouveau projet'),h('button',{class:'b',onclick:importer},'Importer une liste'),h('button',{class:'b p',onclick:creer},'Nouvelle villa'))),
+    groupes.map(g=>h('section',{class:'groupe'},h('header',{},h('a',{href:'#projet-'+g.p.id},g.p.nom),h('a',{href:'#projet-'+g.p.id,class:'petit',style:'font:inherit;font-size:14.5px;letter-spacing:0'},'Plan de masse et lots →')),
+      g.l.length?tableVillas(g.l):h('div',{class:'bloc vide'},'Aucune villa dans ce projet. Ouvrez-le pour en ajouter.'))),
+    libres.length?h('section',{class:'groupe'},projets.length?h('header',{},h('span',{class:'sous'},'Sans projet')):null,tableVillas(libres)):null,
+    villas.length?null:h('div',{class:'bloc vide'},h('p',{},'Aucune villa pour l’instant.'),h('p',{},'Créez la première : son code d’accès est généré aussitôt.')));
+}
+function tableVillas(liste){
+  return h('div',{class:'bloc',style:'padding:14px 10px 4px;margin-bottom:0'},h('table',{},
+    h('thead',{},h('tr',{},h('th',{},'Villa'),h('th',{},'Code d’accès'),h('th',{class:'x'},'Visites'),h('th',{class:'x'},'Dernière visite'),h('th',{class:'x'},'Connexion du client'))),
+    h('tbody',{},liste.map(v=>{const pub=v.visites.filter(x=>x.publie).length;
+      return h('tr',{class:'lien',onclick:()=>location.hash='villa-'+v.id},
+        h('td',{},h('a',{class:'nom',href:'#villa-'+v.id,style:'text-decoration:none'},v.nom),v.client&&h('div',{class:'petit'},v.client)),
+        h('td',{},h('span',{class:'code'},v.code),' ',h('button',{class:'b s',style:'margin-left:10px',onclick:e=>{e.stopPropagation();copier(v.code,'Code')}},'Copier')),
+        h('td',{class:'x'},v.visites.length?h('span',{class:'etat'+(pub?' oui':'')},`${v.visites.length} dont ${pub} publiée${pub>1?'s':''}`):h('span',{class:'petit'},'Aucune')),
+        h('td',{class:'x'},v.visites[0]?dateFr(v.visites[0].date):'–'),
+        h('td',{class:'x'},h('span',{class:v.vu?'':'petit'},quand(v.vu)),v.sav?h('span',{class:'pastille',title:'Demandes SAV en cours'},String(v.sav)):null))}))));
+}
+
+/* ---------------------------------------------------------------- projet : plan de masse et lots */
+async function pageProjet(id){
+  let P=await api('GET','/api/admin/projets/'+id), choisi=null;
+  const numero=v=>{const m=v.nom.match(/(\d+)\s*$/);return m?m[1]:v.nom.slice(0,2)};
+  const img=h('img',{alt:'Plan de masse'}), pts=h('div',{}), ul=h('ul',{class:'lots'});
+  const plan=h('div',{class:'pl',onclick:async e=>{
+      if(!choisi) return bulle('Choisissez d’abord une villa dans la liste, puis cliquez sur son lot.',true);
+      const r=img.getBoundingClientRect(), v=P.villas.find(x=>x.id===choisi);
+      await essayer(async()=>{const n=await api('PUT',`/api/admin/villas/${choisi}/lot`,{lot:[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]});v.lot=n.lot;
+        const suite=P.villas.find(x=>!x.lot); choisi=suite?suite.id:null; dessiner(); bulle(suite?`Placée. Au tour de « ${suite.nom} ».`:'Toutes les villas sont placées')});
+    }},img,pts);
+  const choixPlan=h('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{const fi=e.target.files[0];if(fi)essayer(async()=>{
+    bulle('Préparation du plan…');P=await api('PUT',`/api/admin/projets/${id}/plan`,await enJpeg(fi,2400));bulle('Plan de masse enregistré');dessiner()})}});
+  const ajouter=()=>{
+    if(!P.libres.length) return bulle('Toutes les villas ont déjà un projet. Créez-en de nouvelles dans « Villas ».',true);
+    const tout=h('button',{type:'button',class:'b s',onclick:()=>cases.querySelectorAll('input').forEach(c=>c.checked=true)},'Tout cocher');
+    const cases=h('div',{class:'coches'},P.libres.map(v=>h('label',{},h('input',{type:'checkbox',name:'v',value:v.id}),v.nom)));
+    dialogue('Ajouter des villas au projet',[h('p',{class:'sous'},'Villas qui n’appartiennent encore à aucun projet :'),tout,cases],'Ajouter',
+      async fd=>{const ids=fd.getAll('v').map(Number);if(!ids.length)throw new Error('Cochez au moins une villa.');P=await api('POST',`/api/admin/projets/${id}/villas`,{ids});dessiner();bulle(`${ids.length} villa${ids.length>1?'s':''} ajoutée${ids.length>1?'s':''}`)});
+  };
+  const zone=h('div',{});
+  function dessiner(){
+    if(P.plan&&img.getAttribute('src')!==P.plan) img.src=P.plan;
+    pts.replaceChildren(...P.villas.filter(v=>v.lot).map(v=>h('a',{href:'#villa-'+v.id,title:v.nom,class:v.id===choisi?'ici':'',style:`left:${v.lot[0]*100}%;top:${v.lot[1]*100}%`,onclick:e=>e.stopPropagation()},numero(v))));
+    ul.replaceChildren(...P.villas.map(v=>h('li',{},h('button',{'aria-pressed':v.id===choisi,onclick:()=>{choisi=choisi===v.id?null:v.id;dessiner()}},
+      h('span',{},v.nom),h('span',{class:'petit'},v.lot?'placée':'à placer')))));
+    zone.replaceChildren(
+      P.plan? h('div',{class:'masse'},h('div',{},plan,h('p',{class:'petit',style:'margin-top:10px'},'Choisissez une villa à droite, puis cliquez sur son lot. Un clic sur une pastille ouvre la villa.')),
+                h('div',{},h('h2',{},'Lots'),P.villas.length?ul:h('p',{class:'sous'},'Ajoutez d’abord des villas au projet.')))
+      : h('p',{class:'sous'},'Ajoutez l’image du plan de masse pour y placer chaque villa sur son lot.'));
+    majListe();
+  }
+  const f=h('form',{class:'grille',onsubmit:async e=>{e.preventDefault();await essayer(async()=>{P=await api('PUT','/api/admin/projets/'+id,Object.fromEntries(new FormData(f)));titre.textContent=P.nom;bulle('Projet enregistré')})}},
+    champ('Nom du projet',{type:'text',name:'nom',value:P.nom,required:true}),h('button',{class:'b',type:'submit'},'Enregistrer'));
+  const titre=h('h1',{},P.nom), liste=h('div',{});
+  const majListe=()=>liste.replaceChildren(P.villas.length?tableVillas(P.villas):h('div',{class:'bloc vide'},'Aucune villa dans ce projet pour l’instant.'));
+  vue.replaceChildren(
+    h('a',{class:'fil',href:'#villas'},'← Toutes les villas'),
+    h('div',{class:'haut'},titre,h('div',{class:'rang'},h('button',{class:'b p',onclick:ajouter},'Ajouter des villas'))),
+    h('section',{class:'bloc'},h('div',{class:'haut',style:'margin-bottom:14px'},h('h2',{style:'margin:0'},'Plan de masse'),
+      h('div',{class:'rang'},choixPlan,h('button',{class:'b',onclick:()=>choixPlan.click()},P.plan?'Remplacer le plan':'Ajouter le plan de masse'))),zone),
+    h('section',{class:'groupe'},h('h2',{},'Villas du projet'),liste),
+    h('section',{class:'bloc'},h('h2',{},'Nom'),f),
+    h('button',{class:'b d',onclick:async()=>{if(await confirmer('Supprimer ce projet ?','Les villas ne sont pas supprimées : elles redeviennent « sans projet ».','Supprimer le projet'))
+      await essayer(async()=>{await api('DELETE','/api/admin/projets/'+id);location.hash='villas'})}},'Supprimer le projet'));
+  dessiner();
+}
+
+/* ---------------------------------------------------------------- tableau de bord */
+async function pageBord(){
+  const B=await api('GET','/api/admin/bord');
+  const lignes=(l,droite)=>l.length?h('ul',{},l.map(v=>h('li',{},h('a',{href:'#villa-'+v.id},h('span',{},v.nom,v.client?h('span',{class:'petit'},'  '+v.client):null),h('span',{class:'petit'},droite(v)))))):h('p',{class:'sous'},'Rien à signaler.');
+  const total=B.sav.recue+B.sav.encours+B.sav.reglee;
+  vue.replaceChildren(
+    h('div',{class:'haut'},h('div',{},h('h1',{},'Tableau de bord'),h('p',{class:'sous'},`${B.villas} villa${B.villas>1?'s':''}, ${B.visites} visite${B.visites>1?'s':''} publiée${B.visites>1?'s':''}, ${B.espaces} espaces en ligne`))),
+    h('div',{class:'bord'},
+      h('section',{class:'bloc'},h('h2',{},'SAV'),h('dl',{},
+        h('dt',{},'Demandes reçues, à prendre en charge'),h('dd',{},String(B.sav.recue)),
+        h('dt',{},'En cours de traitement'),h('dd',{},String(B.sav.encours)),
+        h('dt',{},'Réglées'),h('dd',{},`${B.sav.reglee} sur ${total}`),
+        h('dt',{},'Dont confirmées par le client'),h('dd',{},String(B.confirmees)),
+        h('dt',{},'Délai moyen de règlement'),h('dd',{},B.delai==null?'–':B.delai<1?'moins d’un jour':`${String(B.delai).replace('.',',')} jours`)),
+        h('p',{style:'margin-top:16px'},h('a',{href:'#sav',class:'b s',style:'text-decoration:none'},'Ouvrir le SAV'))),
+      h('section',{class:'bloc'},h('h2',{},'Villas sans visite publiée'),lignes(B.sans_visite,()=>'aucune visite')),
+      h('section',{class:'bloc'},h('h2',{},'Dernière visite il y a plus de 30 jours'),lignes(B.a_revisiter,v=>dateFr(v.derniere))),
+      h('section',{class:'bloc'},h('h2',{},'Clients jamais connectés'),lignes(B.jamais_vu,()=>'code jamais utilisé')),
+      h('section',{class:'bloc'},h('h2',{},'Clients absents depuis plus de 30 jours'),lignes(B.absents,v=>quand(v.vu).toLowerCase()))));
+}
+
+async function pageVilla(id){
+  const v=await api('GET','/api/admin/villas/'+id);
+  const message=`Bonjour,\n\nVous pouvez suivre l’avancement de votre villa en visite 360° :\n${location.origin}/\n\nVotre code d’accès : ${v.code}\n\nALTARYS SAV`;
+  const f=h('form',{class:'grille',onsubmit:async e=>{e.preventDefault();await essayer(async()=>{await api('PUT','/api/admin/villas/'+id,Object.fromEntries(new FormData(f)));bulle('Villa enregistrée');pageVilla(id)})}},
+    champ('Nom de la villa',{type:'text',name:'nom',value:v.nom,required:true}),
+    champ('Client',{type:'text',name:'client',value:v.client}),
+    h('button',{class:'b',type:'submit'},'Enregistrer'));
+  const nouvelle=()=>dialogue('Nouvelle visite de chantier',champ('Date de la visite',{type:'date',name:'date',value:aujourdhui(),required:true}),
+    'Créer la visite',async fd=>{const x=await api('POST',`/api/admin/villas/${id}/visites`,Object.fromEntries(fd));location.hash='visite-'+x.id});
+  const choixPlan=h('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{const fi=e.target.files[0];if(fi)essayer(async()=>{
+    bulle('Préparation du plan…');await api('PUT',`/api/admin/villas/${id}/plan`,await enJpeg(fi,1800));bulle('Plan enregistré');pageVilla(id)})}});
+  const choixDoc=h('input',{type:'file',accept:'application/pdf,.pdf',hidden:true,onchange:async e=>{const fi=e.target.files[0];e.target.value='';if(!fi)return;
+    if(fi.size>25*1048576) return bulle('Ce PDF dépasse 25 Mo.',true);
+    await dialogue('Ajouter un document',champ('Titre affiché au client',{type:'text',name:'titre',value:fi.name.replace(/\.pdf$/i,''),required:true,maxlength:120}),'Ajouter',async fd=>{
+      const r=await fetch(`/api/admin/villas/${id}/documents`,{method:'POST',credentials:'same-origin',headers:{'X-Altarys':'1','X-Titre':encodeURIComponent(fd.get('titre')),'Content-Type':'application/pdf'},body:fi});
+      if(!r.ok){let d={};try{d=await r.json()}catch(_){}throw new Error(d.erreur||'Envoi impossible.')}
+      bulle('Document ajouté');pageVilla(id)})}});
+  vue.replaceChildren(
+    h('a',{class:'fil',href:'#villas'},'← Toutes les villas'),
+    h('div',{class:'haut'},h('h1',{},v.nom)),
+    h('section',{class:'bloc'},h('h2',{},'Accès du client'),
+      h('p',{class:'code grand'},v.code),
+      h('p',{class:'petit',style:'margin:6px 0 18px'},'Ce code ouvre uniquement cette villa. Le client le saisit sur la page d’accueil du site. Dernière connexion du client : '+quand(v.vu).toLowerCase()+'.'),
+      h('div',{class:'rang'},
+        h('button',{class:'b p',onclick:()=>copier(v.code,'Code')},'Copier le code'),
+        h('button',{class:'b',onclick:()=>copier(message,'Message')},'Copier le message pour le client'),
+        h('a',{class:'b',href:'https://wa.me/?text='+encodeURIComponent(message),target:'_blank',rel:'noopener',style:'text-decoration:none'},'Envoyer par WhatsApp'),
+        h('button',{class:'b',onclick:async()=>{if(await confirmer('Générer un nouveau code ?','L’ancien code cessera de fonctionner immédiatement. Le client devra recevoir le nouveau.','Générer un nouveau code'))
+          await essayer(async()=>{await api('POST',`/api/admin/villas/${id}/code`);pageVilla(id);bulle('Nouveau code généré')})}},'Générer un nouveau code'))),
+    h('section',{class:'bloc'},h('div',{class:'haut',style:'margin-bottom:14px'},h('h2',{style:'margin:0'},'Visites de chantier'),h('button',{class:'b p',onclick:nouvelle},'Nouvelle visite')),
+      v.visites.length? h('table',{},h('thead',{},h('tr',{},h('th',{},'Date'),h('th',{},'Espaces'),h('th',{class:'x'},'Étape'),h('th',{},'État'))),
+        h('tbody',{},v.visites.map(x=>h('tr',{class:'lien',onclick:()=>location.hash='visite-'+x.id},
+          h('td',{},h('a',{class:'nom',href:'#visite-'+x.id,style:'text-decoration:none'},dateFr(x.date))),
+          h('td',{},String(x.scenes)),h('td',{class:'x'},x.etape||'–'),
+          h('td',{},h('span',{class:'etat'+(x.publie?' oui':'')},x.publie?'Publiée':'Brouillon'))))))
+      : h('p',{class:'vide'},'Aucune visite. Créez-en une, puis déposez-y les photos 360° du jour.')),
+    h('section',{class:'bloc'},h('h2',{},'Plan de la villa'),
+      v.plan?h('img',{class:'apercuPlan',src:v.plan,alt:'Plan de la villa'}):h('p',{class:'sous',style:'margin-bottom:14px'},'Ajoutez une image du plan : le client pourra s’y repérer et passer d’une pièce à l’autre. Les espaces se placent sur le plan dans chaque visite.'),
+      choixPlan,
+      h('div',{class:'rang'},h('button',{class:'b',onclick:()=>choixPlan.click()},v.plan?'Remplacer le plan':'Ajouter le plan'),
+        v.plan&&h('button',{class:'b d',onclick:async()=>{if(await confirmer('Retirer le plan ?','Le plan et la position des espaces sur ce plan seront retirés.','Retirer le plan'))
+          await essayer(async()=>{await api('DELETE',`/api/admin/villas/${id}/plan`);pageVilla(id)})}},'Retirer le plan'))),
+    h('section',{class:'bloc'},h('h2',{},'Documents du client'),
+      v.documents.length?h('ul',{class:'docs'},v.documents.map(d=>h('li',{},
+        h('span',{},d.titre,h('span',{class:'petit'},'  PDF, '+poids(d.taille))),
+        h('span',{class:'rang'},h('a',{class:'b s',href:'/docs/'+d.id,target:'_blank',rel:'noopener',style:'text-decoration:none'},'Ouvrir'),
+          h('button',{class:'b s d',onclick:async()=>{if(await confirmer('Supprimer ce document ?',`« ${d.titre} » ne sera plus visible par le client.`,'Supprimer'))
+            await essayer(async()=>{await api('DELETE','/api/admin/documents/'+d.id);pageVilla(id)})}},'Supprimer')))))
+      :h('p',{class:'sous',style:'margin-bottom:14px'},'Plans, procès-verbal de réception, garanties : le client les retrouve dans sa visite, onglet « Documents ».'),
+      choixDoc,h('button',{class:'b',onclick:()=>choixDoc.click()},'Ajouter un PDF')),
+    h('section',{class:'bloc'},h('h2',{},'Fiche'),f),
+    h('button',{class:'b d',onclick:async()=>{if(await confirmer('Supprimer cette villa ?',`« ${v.nom} », ses visites et toutes ses photos seront supprimées définitivement.`,'Supprimer la villa'))
+      await essayer(async()=>{await api('DELETE','/api/admin/villas/'+id);location.hash='villas'})}},'Supprimer la villa'));
+}
+
+/* ---------------------------------------------------------------- SAV */
+const STATUTS={recue:'Reçue',encours:'En cours',reglee:'Réglée'};
+async function pageSav(){
+  let v360=null; nettoyage=()=>{v360&&v360.fermer()};
+  const voir=x=>{
+    const cv=h('canvas',{}),d=h('dialog',{class:'large'},h('h2',{},`${x.villa} – ${x.scene}`),h('div',{class:'vue',style:'margin:14px 0'},cv),
+      h('div',{class:'rang',style:'justify-content:flex-end'},h('button',{class:'b',onclick:()=>{d.close()}},'Fermer')));
+    d.addEventListener('close',()=>{v360&&v360.fermer();v360=null;d.remove()});
+    document.body.append(d);d.showModal();
+    try{v360=new Vue360(cv)}catch(e){bulle(e.message,true);return}
+    const i=new Image();i.onload=()=>{if(!v360)return;v360.yaw=x.yaw;v360.pitch=borne(x.pitch,-60,60);v360.image(i);v360.marquer([{yaw:x.yaw,pitch:x.pitch,cls:'sav',signe:'!'}])};i.src=x.image;
+  };
+  const dessiner=l=>{
+    pastille();
+    const ouvertes=l.filter(x=>x.statut!=='reglee').length;
+    vue.replaceChildren(
+      h('div',{class:'haut'},h('div',{},h('h1',{},'SAV'),h('p',{class:'sous'},l.length?`${ouvertes} demande${ouvertes>1?'s':''} à traiter sur ${l.length}`:'Les demandes que les clients déposent depuis leur visite arrivent ici.'))),
+      l.length?h('div',{class:'sav'},l.map(x=>{
+        const rep=h('input',{type:'text',value:x.reponse,maxlength:600,placeholder:'Votre réponse, visible par le client','aria-label':'Réponse au client'});
+        const sel=h('select',{'aria-label':'Statut'},Object.entries(STATUTS).map(([k,n])=>h('option',{value:k,selected:k===x.statut},n)));
+        const enregistrer=()=>essayer(async()=>{dessiner(await api('PUT','/api/admin/reclamations/'+x.id,{statut:sel.value,reponse:rep.value}));bulle('Enregistré, le client le voit')});
+        sel.addEventListener('change',enregistrer);
+        return h('article',{class:x.statut},
+          h('div',{class:'ent'},h('div',{},h('a',{href:'#villa-'+x.villa_id,style:'font-weight:400;text-decoration:none'},x.villa),
+              h('span',{class:'petit'},'  '+[x.scene,x.date&&'visite du '+dateFr(x.date),'reçue le '+new Date(x.cree*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})].filter(Boolean).join(', '))),sel),
+          h('p',{class:'tx'},x.texte),
+          (x.photo||x.apres)&&h('div',{class:'phs'},[[x.photo,'Photo du client'],[x.apres,'Après intervention']].filter(a=>a[0]).map(([u,n])=>h('figure',{},h('a',{href:u,target:'_blank',rel:'noopener'},h('img',{src:u,alt:n,loading:'lazy'})),h('figcaption',{},n)))),
+          x.confirme&&h('p',{class:'cf'},'Réglage confirmé par le client le '+new Date(x.confirme*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'.'),
+          h('div',{class:'rep'},rep,h('button',{class:'b',onclick:enregistrer},'Enregistrer la réponse'),
+            x.image&&h('button',{class:'b',onclick:()=>voir(x)},'Voir l’endroit'),
+            h('button',{class:'b',onclick:()=>{const c=h('input',{type:'file',accept:'image/*'});c.onchange=()=>{const fi=c.files[0];if(fi)essayer(async()=>{
+              bulle('Envoi de la photo…');dessiner(await api('PUT',`/api/admin/reclamations/${x.id}/photo`,await enJpeg(fi,1600)));bulle('Photo ajoutée, le client la voit')})};c.click()}},x.apres?'Remplacer la photo « après »':'Ajouter la photo « après »'),
+            h('button',{class:'b d',onclick:async()=>{if(await confirmer('Supprimer cette demande ?','Elle disparaîtra aussi chez le client.','Supprimer'))
+              await essayer(async()=>dessiner(await api('DELETE','/api/admin/reclamations/'+x.id)))}},'Supprimer')));
+      })):h('div',{class:'bloc vide'},h('p',{},'Aucune demande pour l’instant.')));
+  };
+  dessiner(await api('GET','/api/admin/reclamations'));
+}
+
+/* ---------------------------------------------------------------- équipe */
+async function pageEquipe(){
+  const dessiner=liste=>vue.replaceChildren(
+    h('div',{class:'haut'},h('div',{},h('h1',{},'Équipe'),h('p',{class:'sous'},'Les personnes qui peuvent gérer les villas et déposer des photos.')),
+      h('button',{class:'b p',onclick:()=>dialogue('Nouveau membre',[
+          champ('Nom',{type:'text',name:'nom',required:true,autofocus:true}),
+          champ('Mot de passe (8 caractères au moins)',{type:'text',name:'mdp',required:true,minlength:8,autocomplete:'off'}),
+          h('p',{class:'petit'},'Transmettez-lui ce mot de passe : il ne sera plus affiché ensuite.')],
+        'Ajouter',async fd=>{dessiner(await api('POST','/api/admin/equipe',Object.fromEntries(fd)));bulle('Membre ajouté')})},'Ajouter un membre')),
+    h('div',{class:'bloc',style:'padding:14px 10px 4px'},h('table',{},h('tbody',{},liste.map(a=>h('tr',{},
+      h('td',{},h('span',{class:'nom'},a.nom),a.id===moi.id&&h('span',{class:'petit'},'  (vous)')),
+      h('td',{style:'text-align:right'},a.id!==moi.id&&h('button',{class:'b s d',onclick:async()=>{
+        if(await confirmer('Retirer ce membre ?',`${a.nom} ne pourra plus se connecter à l’administration.`,'Retirer'))
+          await essayer(async()=>dessiner(await api('DELETE','/api/admin/equipe/'+a.id)))}},'Retirer'))))))));
+  dessiner(await api('GET','/api/admin/equipe'));
+}
+
+/* ---------------------------------------------------------------- photos : trois tailles préparées dans le navigateur */
+async function preparer(fichier){
+  let src;
+  try{src=await createImageBitmap(fichier)}catch(e){throw new Error('image illisible (JPEG attendu)')}
+  const ratio=src.width/src.height;
+  if(Math.abs(ratio-2)>.06){src.close&&src.close();throw new Error('ce n’est pas une photo 360° (format 2:1 attendu)')}
+  const sortie={}, origine=src;
+  for(const [q,larg,qual] of [['hi',8192,.8],['lo',4096,.78],['pv',1280,.6]]){
+    if(q==='hi'&&origine.width<6000) continue;                  // pas de version HD si la source est petite
+    const W=Math.min(larg,origine.width),H=Math.round(W/2);
+    const c=document.createElement('canvas');c.width=W;c.height=H;
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,W,H);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',qual));
+    if(blob) {sortie[q]=blob;src=c}
+    else if(q!=='hi') throw new Error('cet appareil n’a pas assez de mémoire pour préparer la photo');
+  }
+  origine.close&&origine.close();
+  return sortie;
+}
+
+/* ---------------------------------------------------------------- vue 360° de l'atelier */
+const RAD=Math.PI/180, borne=(v,a,b)=>Math.min(b,Math.max(a,v));
+class Vue360{
+  constructor(cv){
+    this.cv=cv;this.yaw=0;this.pitch=0;this.fov=92;this.tex=null;this.cercles=[];this.sel=-1;this.clic=()=>{};this.points=[];this.calque=h('div',{class:'calque'});cv.parentNode.append(this.calque);
+    const gl=this.gl=cv.getContext('webgl2')||cv.getContext('webgl');
+    if(!gl) throw new Error('WebGL indisponible sur ce navigateur.');
+    this.gl2=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
+    const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
+    const p=gl.createProgram();
+    gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 vP;void main(){vP=a;gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 vP;uniform sampler2D uA;
+uniform float uYaw,uPitch,uTan,uPx;uniform vec2 uS;uniform vec3 uHot[9];uniform int uN;uniform int uSel;
+const float PI=3.14159265359;
+float bande(float d,float a,float b,float w){return smoothstep(a-w,a+w,d)*(1.-smoothstep(b-w,b+w,d));}
+void main(){
+  vec3 d=normalize(vec3(vP.x*uTan*uS.x,vP.y*uTan*uS.y,-1.));
+  float cp=cos(uPitch),sp=sin(uPitch);d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp);
+  float cy=cos(uYaw),sn=sin(uYaw);d=vec3(d.x*cy-d.z*sn,d.y,d.x*sn+d.z*cy);
+  vec3 col=texture2D(uA,vec2(atan(d.x,-d.z)/(2.*PI)+.5,acos(clamp(d.y,-1.,1.))/PI)).rgb;
+  if(d.y<-.035){vec2 f=d.xz/(-d.y);float w=uPx*uTan*(dot(f,f)+1.)*1.3;
+    for(int i=0;i<9;i++){if(i>=uN)break;float R=uHot[i].z;float k=length(f-uHot[i].xy);
+      float a=max(bande(k,R*.68,R,w),1.-smoothstep(R*.4-w,R*.4+w,k))*.94;
+      col=mix(col,i==uSel?vec3(.86,.72,.46):vec3(1.,.98,.94),a);}}
+  gl_FragColor=vec4(col,1.);}`));
+    gl.linkProgram(p);gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    this.U={};for(const n of ['uYaw','uPitch','uTan','uPx','uS','uHot','uN','uSel']) this.U[n]=gl.getUniformLocation(p,n);
+    let pt=null,bouge=0;
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt=[e.clientX,e.clientY];bouge=0});
+    cv.addEventListener('pointermove',e=>{if(!pt)return;const dx=e.clientX-pt[0],dy=e.clientY-pt[1];pt=[e.clientX,e.clientY];bouge+=Math.abs(dx)+Math.abs(dy);
+      const k=2*Math.atan(this.tan()*this.sy)/RAD/cv.clientHeight;this.yaw-=dx*k;this.pitch=borne(this.pitch+dy*k,-85,85);this.dessiner()});
+    cv.addEventListener('pointerup',e=>{if(pt&&bouge<8){const r=cv.getBoundingClientRect();this.pointer(e.clientX-r.left,e.clientY-r.top)}pt=null});
+    cv.addEventListener('pointercancel',()=>pt=null);
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.fov=borne(this.fov+e.deltaY*.04,40,105);this.dessiner()},{passive:false});
+    this.obs=new ResizeObserver(()=>this.dessiner());this.obs.observe(cv);
+  }
+  tan(){return Math.tan(this.fov*RAD/2)}
+  image(img){const gl=this.gl;if(this.tex)gl.deleteTexture(this.tex);this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+    const p2=n=>(n&(n-1))===0,rep=this.gl2||(p2(img.width)&&p2(img.height));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,rep?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.dessiner()}
+  static sol(yaw,pitch){const r=1/Math.tan(borne(-pitch,3,89)*RAD);return {x:r*Math.sin(yaw*RAD),z:-r*Math.cos(yaw*RAD),R:.3*Math.max(1,r/3.6)}}
+  marquer(liste){this.points=liste.map(p=>({...p,el:h('span',{class:'pi '+(p.cls||'')},p.signe||'i')}));this.calque.replaceChildren(...this.points.map(p=>p.el));this.dessiner()}
+  ecran(yaw,pitch){const y=yaw*RAD,p=pitch*RAD,d=[Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p)];
+    const cy=Math.cos(this.yaw*RAD),sn=Math.sin(this.yaw*RAD),x1=d[0]*cy+d[2]*sn,z1=-d[0]*sn+d[2]*cy;
+    const cp=Math.cos(this.pitch*RAD),sp=Math.sin(this.pitch*RAD),y1=d[1]*cp+z1*sp,z2=-d[1]*sp+z1*cp;
+    if(z2>-.05) return null; const t=this.tan();
+    return [((x1/-z2)/(t*this.sx)+1)/2*this.cv.clientWidth,(1-(y1/-z2)/(t*this.sy))/2*this.cv.clientHeight]}
+  poser(liste,sel){this.cercles=liste.slice(0,9).map(l=>Vue360.sol(l[1],l[2]));this.sel=sel;this.dessiner()}
+  pointer(px,py){
+    const cv=this.cv,t=this.tan();
+    let d=[(px/cv.clientWidth*2-1)*t*this.sx,(1-py/cv.clientHeight*2)*t*this.sy,-1];const l=Math.hypot(...d);d=d.map(v=>v/l);
+    const cp=Math.cos(this.pitch*RAD),sp=Math.sin(this.pitch*RAD);d=[d[0],d[1]*cp-d[2]*sp,d[1]*sp+d[2]*cp];
+    const cy=Math.cos(this.yaw*RAD),sn=Math.sin(this.yaw*RAD);d=[d[0]*cy-d[2]*sn,d[1],d[0]*sn+d[2]*cy];
+    const yaw=Math.atan2(d[0],-d[2])/RAD,pitch=Math.asin(d[1])/RAD;let i=-1;
+    if(d[1]<-.035){const fx=d[0]/-d[1],fz=d[2]/-d[1];let m=1.6;this.cercles.forEach((c,k)=>{const e=Math.hypot(fx-c.x,fz-c.z)/c.R;if(e<m){m=e;i=k}})}
+    this.clic({yaw,pitch,index:i});
+  }
+  dessiner(){
+    const gl=this.gl,cv=this.cv;if(!this.tex||!cv.clientWidth)return;
+    const r=Math.min(devicePixelRatio||1,2),W=Math.round(cv.clientWidth*r),H=Math.round(cv.clientHeight*r);
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    gl.viewport(0,0,W,H);const asp=W/H;this.sx=asp>=1?asp:1;this.sy=asp>=1?1:1/asp;
+    gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    gl.uniform1f(this.U.uYaw,this.yaw*RAD);gl.uniform1f(this.U.uPitch,this.pitch*RAD);gl.uniform1f(this.U.uTan,this.tan());
+    gl.uniform1f(this.U.uPx,2/H*this.sy);gl.uniform2f(this.U.uS,this.sx,this.sy);
+    const f=new Float32Array(27);this.cercles.forEach((c,i)=>{f[i*3]=c.x;f[i*3+1]=c.z;f[i*3+2]=c.R});
+    gl.uniform3fv(this.U.uHot,f);gl.uniform1i(this.U.uN,this.cercles.length);gl.uniform1i(this.U.uSel,this.sel);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    for(const p of this.points){const e=this.ecran(p.yaw,p.pitch);p.el.style.display=e?'':'none';if(e)p.el.style.transform=`translate(${e[0]}px,${e[1]}px)`}
+  }
+  fermer(){this.obs.disconnect();const e=this.gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}
+}
+
+/* ---------------------------------------------------------------- visite : photos, espaces, cercles */
+async function pageVisite(id){
+  let V=await api('GET','/api/admin/visites/'+id), courant=null, v360=null, pose=null, selC=-1, envoi=false, mode='cercle';
+  const prets=()=>V.scenes.filter(s=>s.pret), scene=()=>V.scenes.find(s=>s.id===courant);
+  const img=(s,q)=>V.base+s.sid+'_'+q+'.jpg';
+
+  /* -- réglages de la visite */
+  const reglages=h('form',{class:'grille',onsubmit:e=>e.preventDefault()},
+    champ('Date',{type:'date',name:'date',value:V.date,required:true}),
+    champ('Avancement en % (facultatif)',{type:'number',name:'avancement',min:0,max:100,value:V.avancement??''}),
+    h('label',{class:'ch'},h('span',{},'Phase du chantier'),h('select',{name:'phase'},['Non précisée','Gros œuvre','Second œuvre','Finitions','Livraison'].map((n,i)=>h('option',{value:i,selected:i===V.phase},n)))),
+    champ('Précision (facultatif)',{type:'text',name:'etape',value:V.etape,placeholder:'Pose du carrelage en cours',maxlength:120}));
+  reglages.addEventListener('change',()=>essayer(async()=>{V=await api('PUT','/api/admin/visites/'+id,Object.fromEntries(new FormData(reglages)));titre.textContent='Visite du '+dateFr(V.date);bulle('Enregistré')}));
+  const titre=h('h1',{},'Visite du '+dateFr(V.date));
+  const etat=h('span',{class:'etat'}), btnPub=h('button',{class:'b'});
+  btnPub.onclick=()=>essayer(async()=>{
+    if(!V.publie&&!prets().length) throw new Error('Déposez au moins une photo avant de publier.');
+    V=await api('PUT','/api/admin/visites/'+id,{publie:!V.publie});majPub();bulle(V.publie?'Visite publiée : le client la voit':'Visite repassée en brouillon')});
+  const majPub=()=>{etat.className='etat'+(V.publie?' oui':'');etat.textContent=V.publie?'Publiée, visible par le client':'Brouillon, invisible pour le client';
+    btnPub.className='b'+(V.publie?'':' p');btnPub.textContent=V.publie?'Repasser en brouillon':'Publier la visite'};
+
+  /* -- dépôt des photos */
+  const choix=h('input',{type:'file',accept:'image/jpeg',multiple:true,hidden:true,onchange:e=>{envoyer([...e.target.files]);e.target.value=''}});
+  const file=h('div',{id:'file'});
+  const depot=h('div',{id:'depot',tabindex:0,role:'button',onclick:()=>choix.click(),onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choix.click()}},
+      ondragover:e=>{e.preventDefault();depot.classList.add('sur')},ondragleave:()=>depot.classList.remove('sur'),
+      ondrop:e=>{e.preventDefault();depot.classList.remove('sur');envoyer([...e.dataTransfer.files])}},
+    h('strong',{},'Déposez ici les photos 360° de la visite'),
+    h('span',{class:'petit'},'ou cliquez pour les choisir. JPEG au format 2:1, tels qu’ils sortent de la caméra : les tailles web sont préparées automatiquement et la position GPS est retirée.'));
+  async function envoyer(fichiers){
+    fichiers=fichiers.filter(f=>/jpe?g$/i.test(f.type)||/\.jpe?g$/i.test(f.name));
+    if(!fichiers.length) return bulle('Choisissez des photos JPEG.',true);
+    if(envoi) return bulle('Un envoi est déjà en cours.',true);
+    envoi=true;
+    const lib=h('span',{}),cpt=h('span',{}),barre=h('b',{});
+    file.prepend(h('div',{class:'l'},lib,cpt),h('div',{class:'jauge'},barre));
+    let fait=0,rates=0;const base=V.scenes.length;
+    for(const f of fichiers){
+      cpt.textContent=`${fait+1} sur ${fichiers.length}`;
+      try{
+        lib.textContent=`Préparation de ${f.name}…`;
+        const t=await preparer(f);
+        lib.textContent=`Envoi de ${f.name}…`;
+        const s=await api('POST',`/api/admin/visites/${id}/scenes`,{nom:'Espace '+(base+fait-rates+1)});
+        for(const q of ['pv','lo','hi']) if(t[q]) await api('PUT',`/api/admin/scenes/${s.id}/image/${q}`,t[q]);
+      }catch(e){rates++;file.append(h('div',{class:'l err'},h('span',{},`${f.name} : ${e.message}`)))}
+      fait++;barre.style.width=(fait/fichiers.length*100)+'%';
+    }
+    lib.textContent=rates?`${fait-rates} photo(s) ajoutée(s), ${rates} refusée(s)`:`${fait} photo${fait>1?'s':''} ajoutée${fait>1?'s':''}`;cpt.textContent='';
+    envoi=false;
+    V=await api('GET','/api/admin/visites/'+id);
+    if(!courant&&prets()[0]) courant=prets()[0].id;
+    liste();ouvrir();
+  }
+
+  /* -- liste des espaces */
+  const ul=h('ul',{id:'espaces'}), videEsp=h('p',{class:'vide'},'Aucun espace. Déposez les photos de la visite ci-dessus.');
+  const majScene=(s,d)=>essayer(async()=>{Object.assign(s,await api('PUT','/api/admin/scenes/'+s.id,d))});
+  function liste(){
+    videEsp.hidden=V.scenes.length>0; atelier.hidden=!prets().length;
+    ul.replaceChildren(...V.scenes.map((s,i)=>h('li',{'aria-selected':s.id===courant,onclick:()=>{if(s.pret&&courant!==s.id){courant=s.id;liste();ouvrir()}}},
+      h('div',{class:'vig',style:s.pret?`background-image:url("${img(s,'pv')}");background-position:${borne(((s.yaw+180)%360+360)%360/360*131.25-15.6,0,100)}% 52%`:''}),
+      h('div',{},
+        h('input',{type:'text',value:s.nom,'aria-label':'Nom de l’espace',maxlength:80,onclick:e=>e.stopPropagation(),
+          onchange:async e=>{await majScene(s,{nom:e.target.value});dessinerCercles();bulle('Nom enregistré')}}),
+        h('div',{class:'outils'},
+          h('button',{class:'dep','aria-pressed':V.depart===s.sid,title:'Le client commence la visite ici',disabled:!s.pret,
+            onclick:e=>{e.stopPropagation();essayer(async()=>{V=await api('PUT','/api/admin/visites/'+id,{depart:s.sid});liste()})}},V.depart===s.sid?'Départ ✓':'Départ'),
+          h('button',{title:'Monter',disabled:i===0,onclick:e=>{e.stopPropagation();bouger(i,-1)}},'↑'),
+          h('button',{title:'Descendre',disabled:i===V.scenes.length-1,onclick:e=>{e.stopPropagation();bouger(i,1)}},'↓'),
+          h('button',{class:'sup',title:'Supprimer cet espace',onclick:async e=>{e.stopPropagation();
+            if(await confirmer('Supprimer cet espace ?',`« ${s.nom} », sa photo et les cercles qui y mènent seront supprimés.`,'Supprimer l’espace'))
+              await essayer(async()=>{V=await api('DELETE','/api/admin/scenes/'+s.id);if(courant===s.id)courant=prets()[0]?.id??null;liste();ouvrir()})}},'Supprimer'))))));
+  }
+  async function bouger(i,sens){
+    const a=V.scenes[i],b=V.scenes[i+sens];[V.scenes[i],V.scenes[i+sens]]=[b,a];
+    await Promise.all(V.scenes.map((s,k)=>s.ordre!==k+1?majScene(s,{ordre:k+1}):null));liste();
+  }
+
+  /* -- atelier des cercles */
+  const canvas=h('canvas',{'aria-label':'Vue 360° de l’espace'});
+  const conseil=h('div',{class:'conseil'});
+  const modes=h('div',{class:'modes'},[['cercle','Cercles de déplacement'],['info','Points d’info']].map(([m,n])=>h('button',{'data-m':m,onclick:()=>{mode=m;pose=null;selC=-1;dessinerCercles()}},n)));
+  const ulI=h('ul',{id:'infos',style:'list-style:none;display:grid;gap:6px'});
+  const planImg=h('img',{alt:'Plan de la villa'}), planPts=h('div',{});
+  const planEd=h('div',{class:'planEd',hidden:!V.plan},h('h2',{},'Plan'),h('p',{class:'petit',style:'margin-bottom:10px'},'Cliquez sur le plan pour y placer l’espace sélectionné.'),
+    h('div',{class:'pl',onclick:async e=>{const s=scene();if(!s)return;const r=planImg.getBoundingClientRect();
+      await majScene(s,{plan:[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]});dessinerPlan();bulle('Position enregistrée')}},planImg,planPts),
+    h('button',{class:'b s',style:'margin-top:10px',onclick:async()=>{const s=scene();if(s&&s.plan){await majScene(s,{plan:null});dessinerPlan()}}},'Retirer cet espace du plan'));
+  function dessinerPlan(){
+    if(!V.plan) return; if(planImg.getAttribute('src')!==V.plan) planImg.src=V.plan;
+    planPts.replaceChildren(...V.scenes.filter(s=>s.plan).map(s=>h('span',{class:'pt'+(s.id===courant?' ici':''),title:s.nom,style:`left:${s.plan[0]*100}%;top:${s.plan[1]*100}%`})));
+  }
+  const zonePose=h('div',{}), ulC=h('ul',{id:'cercles'}), titreC=h('h2',{style:'margin:0'});
+  const atelier=h('div',{class:'atelier'},
+    h('div',{},h('h2',{},'Espaces'),ul,planEd),
+    h('div',{},modes,h('div',{class:'vue'},canvas,conseil),
+      h('div',{class:'fiche'},zonePose,
+        h('div',{class:'rang',style:'justify-content:space-between'},titreC,
+          h('button',{class:'b s',onclick:()=>{const s=scene();if(!s)return;majScene(s,{yaw:Math.round(v360.yaw)}).then(()=>{liste();bulle('Vue d’arrivée enregistrée')})}},'Utiliser cette vue comme vue d’arrivée')),
+        ulC,ulI)));
+  function dessinerCercles(){
+    const s=scene(); if(!s||!v360) return;
+    const nom=sid=>V.scenes.find(x=>x.sid===sid)?.nom||'?';
+    modes.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+    conseil.textContent=mode==='cercle'?'Cliquez au sol, là où le visiteur doit avancer.':'Cliquez sur l’élément à commenter (mur, sol, équipement…).';
+    titreC.textContent=`« ${s.nom} » : ${s.liens.length} cercle${s.liens.length>1?'s':''}, ${s.infos.length} point${s.infos.length>1?'s':''} d’info`;
+    ulC.replaceChildren(...s.liens.map((l,i)=>h('li',{'aria-selected':i===selC,onclick:()=>{selC=i;v360.yaw=l[1];v360.pitch=borne(l[2]*.5,-20,0);dessinerCercles()}},
+      h('span',{},'Cercle vers ',h('strong',{style:'font-weight:400'},nom(l[0]))),
+      h('button',{class:'b s d',onclick:async e=>{e.stopPropagation();selC=-1;await majScene(s,{liens:s.liens.filter((_,k)=>k!==i)});dessinerCercles();bulle('Cercle supprimé')}},'Supprimer'))));
+    ulI.replaceChildren(...s.infos.map((x,i)=>h('li',{style:'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--trait);cursor:pointer',
+        onclick:()=>{v360.yaw=x[0];v360.pitch=x[1];v360.dessiner()}},
+      h('span',{},h('span',{class:'petit'},'Point d’info  '),x[2]),
+      h('button',{class:'b s d',onclick:async e=>{e.stopPropagation();await majScene(s,{infos:s.infos.filter((_,k)=>k!==i)});dessinerCercles();bulle('Point supprimé')}},'Supprimer'))));
+    const posC=pose&&pose.type==='cercle', posI=pose&&pose.type==='info';
+    v360.poser(posC?[...s.liens,['',pose.yaw,pose.pitch]]:s.liens,posC?s.liens.length:selC);
+    v360.marquer([...s.infos.map(x=>({yaw:x[0],pitch:x[1]})),...(posI?[{yaw:pose.yaw,pitch:pose.pitch,cls:'neuf'}]:[])]);
+    if(posC){
+      const sel=h('select',{'aria-label':'Destination'},prets().filter(x=>x.id!==s.id).map(x=>h('option',{value:x.sid},x.nom)));
+      zonePose.replaceChildren(h('div',{class:'pose'},h('span',{},'Ce cercle mène vers'),sel,
+        h('button',{class:'b p s',onclick:async()=>{const p=pose;pose=null;await majScene(s,{liens:[...s.liens,[sel.value,p.yaw,p.pitch]]});dessinerCercles();bulle('Cercle ajouté')}},'Ajouter le cercle'),
+        h('button',{class:'b s',onclick:()=>{pose=null;dessinerCercles()}},'Annuler')));
+    } else if(posI){
+      const txt=h('input',{type:'text',maxlength:300,placeholder:'Carrelage posé le 12/11  |  Tiling laid on 12 Nov','aria-label':'Texte du point d’info'});
+      const ajouter=async()=>{if(!txt.value.trim())return txt.focus();const p=pose;pose=null;await majScene(s,{infos:[...s.infos,[p.yaw,p.pitch,txt.value.trim()]]});dessinerCercles();bulle('Point d’info ajouté')};
+      txt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ajouter()}});
+      zonePose.replaceChildren(h('div',{class:'pose'},txt,h('button',{class:'b p s',onclick:ajouter},'Ajouter le point'),h('button',{class:'b s',onclick:()=>{pose=null;dessinerCercles()}},'Annuler')));
+      txt.focus();
+    } else zonePose.replaceChildren();
+    dessinerPlan();
+  }
+  async function ouvrir(){
+    const s=scene(); pose=null; selC=-1;
+    if(!s||!s.pret){zonePose.replaceChildren();ulC.replaceChildren();ulI.replaceChildren();return}
+    if(!v360){
+      try{v360=new Vue360(canvas)}catch(e){conseil.textContent=e.message;return}
+      v360.clic=({yaw,pitch,index})=>{
+        const s=scene(); if(!s) return;
+        const ici={yaw:Math.round(yaw*10)/10,pitch:Math.round(pitch*10)/10};
+        if(mode==='info'){
+          if(s.infos.length>=12){bulle('Douze points d’info au maximum par espace.',true);return}
+          selC=-1;pose={...ici,type:'info'};
+        }
+        else if(index>=0&&index<s.liens.length){pose=null;selC=index}
+        else if(pitch>-3){bulle('Cliquez plus bas, sur le sol.',true);return}
+        else if(prets().length<2){bulle('Ajoutez un deuxième espace pour pouvoir les relier.',true);return}
+        else if(s.liens.length>=8){bulle('Huit cercles au maximum par espace.',true);return}
+        else {selC=-1;pose={...ici,type:'cercle'}}
+        dessinerCercles();
+      };
+    }
+    const i=new Image(); i.onload=()=>{if(scene()!==s)return;v360.yaw=s.yaw;v360.pitch=-8;v360.image(i);dessinerCercles()}; i.src=img(s,'lo');
+  }
+  nettoyage=()=>{v360&&v360.fermer()};
+
+  vue.replaceChildren(
+    h('a',{class:'fil',href:'#villa-'+V.villa.id},'← '+V.villa.nom),
+    h('div',{class:'haut'},h('div',{},titre,etat),h('div',{class:'rang'},btnPub,
+      h('button',{class:'b d',onclick:async()=>{if(await confirmer('Supprimer cette visite ?','Ses espaces et ses photos seront supprimés définitivement.','Supprimer la visite'))
+        await essayer(async()=>{await api('DELETE','/api/admin/visites/'+id);location.hash='villa-'+V.villa.id})}},'Supprimer'))),
+    h('section',{class:'bloc'},reglages),
+    h('section',{class:'bloc'},h('h2',{},'Photos'),depot,choix,file),
+    h('section',{class:'bloc'},videEsp,atelier));
+  majPub(); courant=prets()[0]?.id??null; liste(); ouvrir();
+}
+
+/* ---------------------------------------------------------------- démarrage */
+async function demarrer(){
+  let e;
+  try{e=await api('GET','/api/admin/etat')}catch(err){racine.replaceChildren(h('div',{class:'porte'},h('p',{class:'msg'},err.message)));return}
+  if(!e.admin){moi=null;return porte(!e.configure)}
+  moi=e.admin; cadre(); route();
+}
+demarrer();
+})();
+</script>
+</body>
+</html>
