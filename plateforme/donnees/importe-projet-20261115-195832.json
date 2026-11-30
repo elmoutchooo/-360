@@ -1,0 +1,78 @@
+{
+ "nom": "Little Mountain",
+ "plan": "a-importer-plan.jpg",
+ "lots": {
+  "Little Mountain – Villa 01": [
+   0.2303,
+   0.8363
+  ],
+  "Little Mountain – Villa 02": [
+   0.2226,
+   0.7357
+  ],
+  "Little Mountain – Villa 03": [
+   0.2239,
+   0.5878
+  ],
+  "Little Mountain – Villa 04": [
+   0.1272,
+   0.789
+  ],
+  "Little Mountain – Villa 05": [
+   0.1132,
+   0.6686
+  ],
+  "Little Mountain – Villa 06": [
+   0.1005,
+   0.57
+  ],
+  "Little Mountain – Villa 07": [
+   0.2099,
+   0.4339
+  ],
+  "Little Mountain – Villa 08": [
+   0.2748,
+   0.3984
+  ],
+  "Little Mountain – Villa 09": [
+   0.3244,
+   0.3353
+  ],
+  "Little Mountain – Villa 10": [
+   0.4224,
+   0.3077
+  ],
+  "Little Mountain – Villa 11": [
+   0.5127,
+   0.284
+  ],
+  "Little Mountain – Villa 12": [
+   0.598,
+   0.2544
+  ],
+  "Little Mountain – Villa 13": [
+   0.6692,
+   0.2308
+  ],
+  "Little Mountain – Villa 14": [
+   0.757,
+   0.2032
+  ],
+  "Little Mountain – Villa 15": [
+   0.8372,
+   0.1775
+  ],
+  "Little Mountain – Villa 16": [
+   0.9084,
+   0.1519
+  ],
+  "Little Mountain – Villa 17": [
+   0.9173,
+   0.3294
+  ],
+  "Little Mountain – Villa 18": [
+   0.8308,
+   0.355
+  ]
+ }
+}

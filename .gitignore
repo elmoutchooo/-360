@@ -1,21 +1,6 @@
-# Données privées des clients : ne jamais publier
-plateforme/donnees/
-villas/
-web/acces/
-web/tours/
-_travail/
-*.JPG
-*.jpg
-!plateforme/web/assets/*
-!web/assets/*
-
-# Base de données et fichiers temporaires
-*.db
-*.db-shm
-*.db-wal
+# Repo PRIVÉ : il contient la base (codes clients en clair) et les photos.
+# Ne jamais le repasser en public.
+.DS_Store
 __pycache__/
 *.pyc
-.DS_Store
-
-# Anciennes copies du viewer (l'historique git les remplace)
-plateforme/web/index.avant-*.html
+*.db-shm

@@ -1,0 +1,439 @@
+{
+ "villa": "Villa Hassan",
+ "date": "2026-11-16",
+ "publie": true,
+ "depart": "13",
+ "scenes": [
+  {
+   "cle": "1",
+   "nom": "Extérieur – Portail",
+   "fichier": "vh1",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "11",
+   "nom": "Extérieur – Allée",
+   "fichier": "vh11",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "7",
+   "nom": "Extérieur – Cour d’entrée",
+   "fichier": "vh7",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "13",
+   "nom": "Extérieur – Porte d’entrée",
+   "fichier": "vh13",
+   "yaw": -11,
+   "liens": [
+    [
+     "18",
+     -11,
+     -22
+    ]
+   ]
+  },
+  {
+   "cle": "9",
+   "nom": "Extérieur – Entrée côté jardin",
+   "fichier": "vh9",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "18",
+   "nom": "RDC – Hall d’entrée",
+   "fichier": "vh18",
+   "yaw": 0,
+   "liens": [
+    [
+     "25",
+     0,
+     -13
+    ],
+    [
+     "13",
+     -165,
+     -15
+    ]
+   ]
+  },
+  {
+   "cle": "25",
+   "nom": "RDC – Séjour",
+   "fichier": "vh25",
+   "yaw": 0,
+   "liens": [
+    [
+     "18",
+     172,
+     -12
+    ],
+    [
+     "16",
+     11,
+     -14
+    ],
+    [
+     "26",
+     104,
+     -29
+    ]
+   ]
+  },
+  {
+   "cle": "16",
+   "nom": "RDC – Salle à manger",
+   "fichier": "vh16",
+   "yaw": 0,
+   "liens": [
+    [
+     "25",
+     -70,
+     -16
+    ],
+    [
+     "26",
+     -115,
+     -11
+    ]
+   ]
+  },
+  {
+   "cle": "26",
+   "nom": "RDC – Cuisine",
+   "fichier": "vh26",
+   "yaw": 0,
+   "liens": [
+    [
+     "25",
+     -103,
+     -22
+    ],
+    [
+     "16",
+     -61,
+     -13
+    ],
+    [
+     "23",
+     70,
+     -25
+    ],
+    [
+     "18",
+     165,
+     -20
+    ]
+   ]
+  },
+  {
+   "cle": "23",
+   "nom": "RDC – Cuisine, rangements",
+   "fichier": "vh23",
+   "yaw": 0,
+   "liens": [
+    [
+     "26",
+     -60,
+     -25
+    ],
+    [
+     "16",
+     -30,
+     -12
+    ]
+   ]
+  },
+  {
+   "cle": "35",
+   "nom": "RDC – Couloir",
+   "fichier": "vh35",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "37",
+   "nom": "RDC – Chambre 1",
+   "fichier": "vh37",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "34",
+   "nom": "RDC – Chambre 1, coin salon",
+   "fichier": "vh34",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "41",
+   "nom": "RDC – Dressing 1",
+   "fichier": "vh41",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "51",
+   "nom": "RDC – Salle de bain 1",
+   "fichier": "vh51",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "27",
+   "nom": "RDC – Chambre 2",
+   "fichier": "vh27",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "28",
+   "nom": "RDC – Dressing 2",
+   "fichier": "vh28",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "29",
+   "nom": "RDC – Dressing 2, penderie",
+   "fichier": "vh29",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "31",
+   "nom": "RDC – Salle de bain 2",
+   "fichier": "vh31",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "32",
+   "nom": "RDC – Chambre d’enfant",
+   "fichier": "vh32",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "38",
+   "nom": "RDC – Dressing 3",
+   "fichier": "vh38",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "36",
+   "nom": "RDC – Salle de bain 3",
+   "fichier": "vh36",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "49",
+   "nom": "RDC – Dressing 4",
+   "fichier": "vh49",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "50",
+   "nom": "RDC – Dégagement",
+   "fichier": "vh50",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "43",
+   "nom": "RDC – Salle de bain 4",
+   "fichier": "vh43",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "39",
+   "nom": "RDC – Escalier vers le sous-sol",
+   "fichier": "vh39",
+   "yaw": 0,
+   "liens": [
+    [
+     "47",
+     0,
+     -45
+    ]
+   ]
+  },
+  {
+   "cle": "47",
+   "nom": "Sous-sol – Escalier",
+   "fichier": "vh47",
+   "yaw": 0,
+   "liens": [
+    [
+     "39",
+     -112,
+     -37
+    ]
+   ]
+  },
+  {
+   "cle": "55",
+   "nom": "Sous-sol – Couloir",
+   "fichier": "vh55",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "46",
+   "nom": "Sous-sol – Hall",
+   "fichier": "vh46",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "42",
+   "nom": "Sous-sol – Grand salon",
+   "fichier": "vh42",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "44",
+   "nom": "Sous-sol – Grand salon, autre vue",
+   "fichier": "vh44",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "45",
+   "nom": "Sous-sol – Bureau",
+   "fichier": "vh45",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "52",
+   "nom": "Sous-sol – Chambre 1",
+   "fichier": "vh52",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "57",
+   "nom": "Sous-sol – Chambre 2",
+   "fichier": "vh57",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "58",
+   "nom": "Sous-sol – Salle de bain",
+   "fichier": "vh58",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "48",
+   "nom": "Sous-sol – Spa",
+   "fichier": "vh48",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "53",
+   "nom": "Sous-sol – Salle de sport",
+   "fichier": "vh53",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "54",
+   "nom": "Sous-sol – Cellier",
+   "fichier": "vh54",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "61",
+   "nom": "Sous-sol – Patio",
+   "fichier": "vh61",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "56",
+   "nom": "Sous-sol – Patio, côté chambre",
+   "fichier": "vh56",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "59",
+   "nom": "Sous-sol – Escalier du patio",
+   "fichier": "vh59",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "60",
+   "nom": "Sous-sol – Escalier du patio, vue haute",
+   "fichier": "vh60",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "17",
+   "nom": "Jardin – Pelouse",
+   "fichier": "vh17",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "21",
+   "nom": "Jardin – Terrasse",
+   "fichier": "vh21",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "22",
+   "nom": "Jardin – Descente vers le sous-sol",
+   "fichier": "vh22",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "19",
+   "nom": "Jardin – Accès au sous-sol",
+   "fichier": "vh19",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "15",
+   "nom": "Piscine – Terrasse",
+   "fichier": "vh15",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "20",
+   "nom": "Piscine – Plage",
+   "fichier": "vh20",
+   "yaw": 0,
+   "liens": []
+  },
+  {
+   "cle": "14",
+   "nom": "Piscine – Bassin",
+   "fichier": "vh14",
+   "yaw": 0,
+   "liens": []
+  }
+ ]
+}
