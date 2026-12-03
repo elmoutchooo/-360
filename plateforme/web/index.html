@@ -31,7 +31,7 @@ button{background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 
 /* ---------- la vue : tout l'écran, centrée ---------- */
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s ease}
+#scene{position:fixed;left:var(--cx,0px);top:var(--cy,0px);width:var(--cw,100%);height:var(--ch,100%);display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.2s ease}
 #scene.vu{opacity:1}
 #scene.tire{cursor:grabbing}
 #scene.cible{cursor:pointer}
@@ -184,7 +184,7 @@ dialog .act{border:1px solid var(--trait)}
 #compare{display:none}
 body.compare #compare{display:block}
 body.compare .outils,body.compare #plan,body.compare #marques,body.compare #etiquette,body.compare .cartel{display:none}
-#coupe{position:fixed;top:0;height:100%;width:48px;margin-left:-24px;z-index:3;cursor:ew-resize;touch-action:none}
+#coupe{position:fixed;top:var(--cy,0px);height:var(--ch,100%);width:48px;margin-left:-24px;z-index:3;cursor:ew-resize;touch-action:none}
 #coupe::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--or)}
 #coupe span{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--verre2);border:1px solid var(--or);display:grid;place-items:center;color:var(--or);font-size:18px;letter-spacing:.2em;padding-left:.2em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .cmpEt{position:fixed;top:calc(var(--gh) + 62px);z-index:3;background:var(--verre2);padding:7px 14px;border-radius:999px;font-size:14px;animation:monte .5s var(--doux) both}
@@ -231,6 +231,19 @@ body.compare .outils,body.compare #plan,body.compare #marques,body.compare #etiq
 .secoue{animation:secoue .4s}
 @keyframes secoue{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #reglage{position:fixed;z-index:9;left:50%;bottom:8px;transform:translateX(-50%);background:#000c;border:1px solid var(--or);border-radius:8px;padding:6px 12px;font:13px/1.3 ui-monospace,Menlo,monospace;user-select:all}
+
+/* ---------- grand écran : la vue est un peu plus petite que l'écran, la photo reste nette ---------- */
+body.cadree #scene{border-radius:18px;box-shadow:0 0 0 1px rgba(201,167,106,.28),0 40px 100px -30px #000}
+body.cadree .voile.haut{display:none}
+body.cadree .voile.bas{left:var(--cx);right:auto;width:var(--cw);bottom:calc(100% - var(--cy) - var(--ch));height:min(220px,40%);border-radius:0 0 18px 18px}
+body.cadree .cartel{left:calc(var(--cx) + 26px);bottom:calc(100% - var(--cy) - var(--ch) + 22px);max-width:calc(var(--cw) - 420px)}
+body.cadree .outils{right:calc(100% - var(--cx) - var(--cw) + 22px);bottom:calc(100% - var(--cy) - var(--ch) + 22px)}
+body.cadree #plan{right:calc(100% - var(--cx) - var(--cw) + 22px);bottom:calc(100% - var(--cy) - var(--ch) + 84px)}
+body.cadree #avis{bottom:calc(100% - var(--cy) - var(--ch) + 90px)}
+body.cadree #bandeau,body.cadree .cmpEt{top:calc(var(--cy) + 18px)}
+body.cadree #cmpG{left:calc(var(--cx) + 18px)}body.cadree #cmpD{right:calc(100% - var(--cx) - var(--cw) + 18px)}
+body.cadree #cmpBarre{bottom:calc(100% - var(--cy) - var(--ch) + 22px)}
+body.cadree #aide{left:calc(var(--cx) + var(--cw)/2);top:calc(var(--cy) + var(--ch)/2)}
 
 /* ---------- téléphone ---------- */
 @media (max-width:700px){
@@ -556,7 +569,18 @@ function taille(){
 /* ---- la vue occupe toujours tout l'écran, centrée ---- */
 const cadre={x:0,y:0,w:innerWidth,h:innerHeight};
 let largPhoto=0;
-function cadrer(){ cadre.w=innerWidth; cadre.h=innerHeight; taille(); if(V.coupe!=null) placerCoupe(); }
+const ECHELLE=.8, HAUT=76, PIED=24;   // grand écran : la vue prend 80 % de la largeur, sous la barre du haut
+function cadrer(){
+  const vw=innerWidth, vh=innerHeight, grand=vw>900&&vh>560;
+  if(grand){
+    cadre.w=Math.round(vw*ECHELLE); cadre.h=Math.round(Math.min(vh-HAUT-PIED,cadre.w*vh/vw));
+    cadre.x=Math.round((vw-cadre.w)/2); cadre.y=Math.round(HAUT+(vh-HAUT-PIED-cadre.h)/2);
+  } else { cadre.x=0; cadre.y=0; cadre.w=vw; cadre.h=vh; }
+  const st=document.documentElement.style;
+  st.setProperty('--cx',cadre.x+'px');st.setProperty('--cy',cadre.y+'px');st.setProperty('--cw',cadre.w+'px');st.setProperty('--ch',cadre.h+'px');
+  document.body.classList.toggle('cadree',grand);
+  taille(); if(V.coupe!=null) placerCoupe();
+}
 function texture(img){
   const t=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,t);
