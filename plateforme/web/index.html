@@ -266,7 +266,87 @@ body.cadree #aide{left:calc(var(--cx) + var(--cw)/2);top:calc(var(--cy) + var(--
   .suivi{font-size:13.5px}
   #liste{grid-template-columns:1fr 1fr}
 }
+/* =====================================================================
+   MOTION – couche d'animations (accueil, passage entre espaces, curseur, boussole)
+   ===================================================================== */
+@property --trou{syntax:'<length>';inherits:false;initial-value:0px}
+/* accueil : la page s'ouvre par un iris qui révèle la visite */
+.volet{display:none}
+#accueil{-webkit-mask-image:radial-gradient(circle at 50% 50%,#0000 var(--trou),#000 calc(var(--trou) + 1px));mask-image:radial-gradient(circle at 50% 50%,#0000 var(--trou),#000 calc(var(--trou) + 1px));background:var(--noir)}
+#accueil.sorti{--trou:150vmax;transition:--trou 1.5s cubic-bezier(.7,0,.2,1) .15s,visibility 0s linear 1.8s}
+#iris{position:fixed;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;border:1px solid var(--or);z-index:11;pointer-events:none;opacity:0}
+body.ouverture #iris{animation:iris 1.55s cubic-bezier(.7,0,.2,1) .15s both}
+@keyframes iris{0%{opacity:0;transform:scale(0)}12%{opacity:1}100%{opacity:0;transform:scale(160)}}
+#poussiere{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;animation:fondu 2.4s ease .4s forwards}
+@keyframes fondu{to{opacity:1}}
+.avant::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at calc(50% + var(--mx)*50%) calc(50% + var(--my)*50%),rgba(201,167,106,.10),#0000 70%);transition:background .2s}
+#rose{position:absolute;left:50%;top:44%;width:min(760px,128vw);aspect-ratio:1;transform:translate(-50%,-50%) translate(calc(var(--mx)*-10px),calc(var(--my)*-8px));z-index:1;pointer-events:none;opacity:.55}
+#rose .tourne{transform-origin:50% 50%;animation:tourne 90s linear infinite}
+#rose .tourne2{transform-origin:50% 50%;animation:tourne 140s linear infinite reverse}
+#rose circle,#rose path{fill:none;stroke:var(--or);vector-effect:non-scaling-stroke}
+#rose .trace{stroke-dasharray:1;stroke-dashoffset:1;animation:tracer 2.8s cubic-bezier(.6,0,.2,1) var(--d,0s) forwards}
+#rose text{fill:var(--or);font:400 11px var(--texte);letter-spacing:.3em;text-anchor:middle;opacity:0;animation:paraitre 1.2s ease 2.2s forwards}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.sous{margin-top:18px;font-size:12.5px;letter-spacing:.42em;text-transform:uppercase;color:var(--pierre);position:relative;z-index:2;text-align:center}
+.sous span{display:inline-block;opacity:0;transform:translateY(8px);animation:lettreSous .7s var(--doux) both}
+@keyframes lettreSous{to{opacity:1;transform:none}}
+#acces .champ{position:relative}
+#acces .champ::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#0000,var(--or2),#0000);transform:scaleX(0);transition:transform .6s var(--doux)}
+#acces .champ:focus-within::after{transform:scaleX(1)}
+#ouvrir{position:relative;overflow:hidden;isolation:isolate}
+#ouvrir::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,#fff0,#ffffff8c,#fff0);transform:skewX(-20deg);animation:reflet2 4.5s ease-in-out 3s infinite}
+@keyframes reflet2{0%,70%{left:-60%}100%{left:130%}}
+#ouvrir.attend{color:#0000}
+#ouvrir.attend::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid #0004;border-top-color:#000;animation:tourne .8s linear infinite}
+
+/* visite : grain, balayage doré au changement d'espace, compteur, curseur, boussole */
+#grain{position:fixed;left:var(--cx,0px);top:var(--cy,0px);width:var(--cw,100%);height:var(--ch,100%);z-index:1;pointer-events:none;opacity:0;border-radius:inherit;overflow:hidden}
+body.visite #grain{opacity:.07}
+body.cadree #grain{border-radius:18px}
+#grain::before{content:"";position:absolute;inset:-50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-8%,4%)}40%{transform:translate(5%,-7%)}60%{transform:translate(-4%,9%)}80%{transform:translate(9%,2%)}100%{transform:translate(0,0)}}
+#balayage{position:fixed;left:var(--cx,0px);top:var(--cy,0px);width:var(--cw,100%);height:var(--ch,100%);z-index:2;pointer-events:none;overflow:hidden}
+body.cadree #balayage{border-radius:18px}
+#balayage::before{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,#0000,rgba(226,198,144,.16) 45%,rgba(255,240,210,.32) 50%,rgba(226,198,144,.16) 55%,#0000);transform:translateX(-120%) skewX(-12deg);opacity:0}
+#balayage.go::before{animation:balaie 1.1s cubic-bezier(.6,0,.2,1)}
+@keyframes balaie{0%{transform:translateX(-120%) skewX(-12deg);opacity:1}100%{transform:translateX(420%) skewX(-12deg);opacity:1}}
+.compte{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:11.5px;letter-spacing:.3em;color:var(--pierre);text-shadow:0 1px 8px #000}
+.compte b{font-weight:400;color:var(--ivoire);font-variant-numeric:tabular-nums}
+.compte i{display:block;width:72px;height:2px;border-radius:2px;background:rgba(243,234,216,.18);position:relative;overflow:hidden}
+.compte i::after{content:"";position:absolute;inset:0;background:var(--or);transform-origin:left;transform:scaleX(var(--k,0));transition:transform .9s var(--doux)}
+.villa.entre{animation:glisseG .7s var(--doux) both}
+@keyframes glisseG{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.lieu.entre::after{content:"";display:block;height:1px;margin-top:10px;width:min(220px,60%);background:linear-gradient(90deg,var(--or),#0000);transform-origin:left;animation:trait 1s var(--doux) .25s both}
+@keyframes trait{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#curseur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid rgba(243,234,216,.85);z-index:4;pointer-events:none;opacity:0;transition:width .3s var(--doux),height .3s var(--doux),margin .3s var(--doux),border-color .3s,background .3s,opacity .3s;will-change:transform;mix-blend-mode:normal;box-shadow:0 0 0 1px #0003}
+#curseur::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--ivoire)}
+#curseur.vu{opacity:1}
+#curseur.cible{width:58px;height:58px;margin:-29px 0 0 -29px;border-color:var(--or2);background:rgba(201,167,106,.14)}
+#curseur.tire{width:24px;height:24px;margin:-12px 0 0 -12px}
+@media (pointer:fine){body.visite:not(.compare) #scene{cursor:none}body.visite #scene.vise{cursor:crosshair}}
+#boussole{width:40px;height:40px;display:grid;place-items:center;border-radius:999px;transition:background .25s}
+#boussole:hover{background:rgba(243,234,216,.1)}
+#boussole svg{width:26px;height:26px;overflow:visible}
+#boussole .cad{fill:none;stroke:rgba(243,234,216,.45);stroke-width:1}
+#boussole .aig{transform-origin:13px 13px;will-change:transform}
+.groupe-b>*{animation:pop .6s var(--doux) both}
+.groupe-b>*:nth-child(2){animation-delay:.06s}.groupe-b>*:nth-child(3){animation-delay:.12s}.groupe-b>*:nth-child(4){animation-delay:.18s}.groupe-b>*:nth-child(5){animation-delay:.24s}.groupe-b>*:nth-child(6){animation-delay:.3s}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
+.act{transition:background .25s,color .25s,transform .2s var(--doux)}
+.act:active{transform:scale(.94)}
+#liste .vig{transition:filter .3s,transform .9s var(--doux)}
+#liste button{position:relative;transition:border-color .2s,background .2s,transform .35s var(--doux),box-shadow .35s}
+#liste button:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px #000}
+#liste button:hover .vig{transform:scale(1.07)}
+#liste button[aria-current=true]{box-shadow:0 0 0 1px var(--or),0 0 24px -6px rgba(201,167,106,.6)}
+#liste button[aria-current=true]::before{content:"";position:absolute;top:8px;left:8px;z-index:1;width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 0 0 rgba(201,167,106,.7);animation:battement 1.8s ease-out infinite}
+@keyframes battement{to{box-shadow:0 0 0 10px rgba(201,167,106,0)}}
+#etiquette{transition:opacity .25s,scale .25s var(--doux);scale:.9}
+#etiquette.vu{scale:1}
+
 @media (prefers-reduced-motion:reduce){
+  #accueil.sorti{transition:visibility 0s linear .3s;opacity:0}
+  #grain::before,#rose .tourne,#rose .tourne2{animation:none}
   *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
 }
 </style>
@@ -274,12 +354,14 @@ body.cadree #aide{left:calc(var(--cx) + var(--cw)/2);top:calc(var(--cy) + var(--
 <body>
 
 <canvas id="scene" aria-label="Visite à 360° de la villa"></canvas>
+<div id="grain" aria-hidden="true"></div><div id="balayage" aria-hidden="true"></div><div id="curseur" aria-hidden="true"></div><div id="iris" aria-hidden="true"></div>
 <div class="voile haut"></div><div class="voile bas"></div>
 <div id="charge"></div>
 
 <div class="barre">
   <img src="assets/logo-s.png" alt="ALTARYS SAV Group">
   <div class="groupe-b">
+    <button class="act icone" id="boussole" type="button" aria-label="Revenir à la vue de départ" title="Revenir à la vue de départ"><svg viewBox="0 0 26 26"><circle class="cad" cx="13" cy="13" r="11.5"/><g class="aig"><path d="M13 3.5l3 9.5h-6z" fill="#c9a76a"/><path d="M13 22.5l-3-9.5h6z" fill="rgba(243,234,216,.55)"/></g></svg></button>
     <button class="act" id="btnEspaces" aria-haspopup="dialog">
       <svg viewBox="0 0 18 18"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="10" y="2" width="6" height="6" rx="1"/><rect x="2" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/></svg><span data-t="espaces">Espaces</span>
     </button>
@@ -295,6 +377,7 @@ body.cadree #aide{left:calc(var(--cx) + var(--cw)/2);top:calc(var(--cy) + var(--
 </div>
 
 <div class="cartel">
+  <div class="compte" id="compte" aria-hidden="true"><b></b><i></i><span></span></div>
   <div class="villa" id="villa"></div>
   <h1 class="lieu" id="lieu"></h1>
   <div class="suivi">
@@ -370,12 +453,25 @@ body.cadree #aide{left:calc(var(--cx) + var(--cw)/2);top:calc(var(--cy) + var(--
     <path class="fin" pathLength="1" style="--d:1.5s" d="M196 760C202 660 186 560 208 470M208 470C168 440 128 450 98 492M208 470C250 430 300 440 332 482M208 470C188 420 148 400 116 402M208 470C230 420 270 400 302 406M208 470C204 430 214 400 240 378"/>
     <path class="loin" pathLength="1" style="--d:2s" d="M1446 760C1450 700 1440 640 1454 590M1454 590C1428 572 1402 578 1384 604M1454 590C1480 566 1510 572 1530 598M1454 590C1442 558 1416 546 1396 548M1454 590C1468 558 1492 546 1512 550"/>
   </svg>
+  <canvas id="poussiere" aria-hidden="true"></canvas>
+  <svg id="rose" viewBox="0 0 400 400" aria-hidden="true">
+    <g class="tourne">
+      <circle class="trace" pathLength="1" style="--d:.2s;stroke-opacity:.35" cx="200" cy="200" r="190"/>
+      <path id="graduations" style="stroke-opacity:.35"/>
+    </g>
+    <g class="tourne2">
+      <circle class="trace" pathLength="1" style="--d:.6s;stroke-opacity:.18;stroke-dasharray:.006 .012" cx="200" cy="200" r="168"/>
+      <circle class="trace" pathLength="1" style="--d:.9s;stroke-opacity:.22" cx="200" cy="200" r="120"/>
+      <text x="200" y="22">N</text><text x="200" y="388">S</text><text x="384" y="204">E</text><text x="16" y="204">O</text>
+    </g>
+  </svg>
   <div class="cadre"></div>
   <button type="button" class="act" id="langue2"></button>
   <div class="marque"><img src="assets/logo.png" alt="ALTARYS SAV Group – Service après-vente, suivi des chantiers" width="1100" height="313"></div>
+  <p class="sous" id="sous" data-sous="1"></p>
   <form id="acces" autocomplete="off" novalidate>
     <label for="code" data-t="code">Code d’accès à votre villa</label>
-    <input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="24" required>
+    <div class="champ"><input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="24" required></div>
     <button id="ouvrir" type="submit" data-t="ouvrir">Ouvrir ma villa</button>
     <p id="message" role="alert"></p>
   </form>
@@ -405,7 +501,7 @@ const T={
      ph_vous:'Votre photo',ph_apres:'Après intervention',confirmer:'Je confirme que c’est réglé',confirmee:'Confirmée par vous le ',
      e_photo:'Demande envoyée, mais la photo n’a pas pu être jointe.',
      ph1:'Gros œuvre',ph2:'Second œuvre',ph3:'Finitions',ph4:'Livraison',
-     plein:'Plein écran',retour:'Retour',fermer:'Fermer',vue:'Visite à 360° de la villa',dates:'Choisir une visite de chantier',autre:'Read in English',
+     plein:'Plein écran',retour:'Retour',sous:'Suivi de chantier · Visite à 360°',boussole:'Revenir à la vue de départ',fermer:'Fermer',vue:'Visite à 360° de la villa',dates:'Choisir une visite de chantier',autre:'Read in English',
      e_code:'Ce code ne correspond à aucune villa. Vérifiez la saisie ou contactez votre conseiller ALTARYS.',
      e_essais:'Trop d’essais. Patientez dix minutes avant de réessayer.',
      reseau:'Connexion impossible. Vérifiez votre réseau puis réessayez.',
@@ -422,7 +518,7 @@ const T={
      ph_vous:'Your photo',ph_apres:'After repair',confirmer:'I confirm this is resolved',confirmee:'Confirmed by you on ',
      e_photo:'Request sent, but the photo could not be attached.',
      ph1:'Structural work',ph2:'Interior works',ph3:'Finishes',ph4:'Handover',
-     plein:'Full screen',retour:'Back',fermer:'Close',vue:'360° tour of the villa',dates:'Choose a site visit',autre:'Lire en français',
+     plein:'Full screen',retour:'Back',sous:'Site follow-up · 360° tour',boussole:'Back to the starting view',fermer:'Close',vue:'360° tour of the villa',dates:'Choose a site visit',autre:'Lire en français',
      e_code:'This code does not match any villa. Check it, or contact your ALTARYS advisor.',
      e_essais:'Too many attempts. Wait ten minutes before trying again.',
      reseau:'Could not connect. Check your network and try again.',
@@ -443,6 +539,9 @@ function langue(){
   for(const [id,k] of [['btnRetour','retour'],['btnPlan','plan'],['btnComparer','comparer'],['btnSignaler','signaler']]){$(id).setAttribute('aria-label',t(k));$(id).title=t(k)}
   $('scene').setAttribute('aria-label',t('vue'));$('dates').setAttribute('aria-label',t('dates'));
   if($('message').dataset.k) $('message').textContent=t($('message').dataset.k);
+  { const so=$('sous'); so.textContent=''; so.setAttribute('aria-label',t('sous'));
+    [...t('sous')].forEach((c,i)=>{const x=document.createElement('span');x.textContent=c===' '?'\u00a0':c;x.setAttribute('aria-hidden','true');x.style.animationDelay=(1.9+i*.03)+'s';so.append(x)}); }
+  $('boussole').setAttribute('aria-label',t('boussole'));$('boussole').title=t('boussole');
   rafraichir();
 }
 for(const id of ['langue','langue2']) $(id).addEventListener('click',()=>{L=L==='fr'?'en':'fr';try{localStorage.setItem('altarys-langue',L)}catch(e){}langue()});
@@ -463,14 +562,14 @@ async function appel(methode,url,corps){
 $('acces').addEventListener('submit',async e=>{
   e.preventDefault();
   const btn=$('ouvrir');
-  dire(''); btn.disabled=true; btn.textContent=t('ouverture');
+  dire(''); btn.disabled=true; btn.textContent=t('ouverture'); btn.classList.add('attend');
   try{
     await demarrer(await appel('POST','/api/acces',{code:$('code').value}));
   }catch(err){
     dire(cleErreur(err));
     $('acces').classList.remove('secoue'); void $('acces').offsetWidth; $('acces').classList.add('secoue');
   }
-  btn.disabled=false; btn.textContent=t('ouvrir');
+  btn.disabled=false; btn.classList.remove('attend'); btn.textContent=t('ouvrir');
 });
 $('quitter').addEventListener('click',async()=>{try{await appel('POST','/api/sortie')}catch(e){} location.reload()});
 
@@ -820,6 +919,10 @@ function titrer(sc){
   l.classList.remove('entre');v.classList.remove('entre');void l.offsetWidth;
   l.classList.add('entre');v.classList.add('entre');
   document.querySelectorAll('#liste button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===sc.id));
+  const n2=visite.scenes.indexOf(sc)+1, tot=visite.scenes.length, cp=$('compte');
+  cp.querySelector('b').textContent=String(n2).padStart(2,'0'); cp.querySelector('span').textContent=String(tot).padStart(2,'0');
+  cp.querySelector('i').style.setProperty('--k',n2/tot);
+  const bl=$('balayage'); bl.classList.remove('go'); void bl.offsetWidth; if(!calme) bl.classList.add('go');
   majPlan(); majComparer();
 }
 
@@ -877,6 +980,16 @@ async function aller(id,lien,opt){
 }
 
 /* ---- rendu ---- */
+const aiguille=document.querySelector('#boussole .aig'), curseurEl=$('curseur'); let souris=null;
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;souris=[e.clientX,e.clientY];curseurEl.classList.add('vu');curseurEl.classList.toggle('cible',V.survol>=0);curseurEl.classList.toggle('tire',glisse.actif)});
+cv.addEventListener('pointerleave',()=>{curseurEl.classList.remove('vu')});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')curseurEl.classList.add('tire')});
+addEventListener('pointerup',()=>curseurEl.classList.remove('tire'));
+$('boussole').addEventListener('click',()=>{
+  if(V.occupe||!courante) return; dernierGeste=performance.now();
+  const y0=V.yaw,dy=ecart(V.yaw,courante.yaw||0),p0=V.pitch,f0=V.fov;
+  anime(900,k=>{const e=doux(k);V.yaw=y0+dy*e;V.pitch=p0*(1-e);V.fov=f0+(80-f0)*e});
+});
 function rendu(t){
   requestAnimationFrame(rendu);
   if(!texA||document.hidden) return;
@@ -897,6 +1010,8 @@ function rendu(t){
   gl.uniform1f(U.uPx,2/H*sy);gl.uniform2f(U.uS,sx,sy);gl.uniform2f(U.uTA,texA.w||2048,texA.h||1024);gl.uniform2f(U.uTB,tB.w||2048,tB.h||1024);gl.uniform1i(U.uSurvol,V.survol);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   etiqueter(); marquer();
+  aiguille.style.transform=`rotate(${-V.yaw}deg)`;
+  if(souris) curseurEl.style.transform=`translate(${souris[0]}px,${souris[1]}px)`;
 }
 function etiqueter(){
   const el=$('etiquette');
@@ -1077,7 +1192,7 @@ async function demarrer(f){
   const y1=dep.yaw||0;
   V.yaw=y1-(calme?0:38); V.pitch=calme?0:-6; V.fov=calme?80:108; V.hot=0;
   cv.classList.add('vu'); document.body.classList.add('visite');
-  $('accueil').classList.add('sorti');
+  document.body.classList.add('ouverture'); $('accueil').classList.add('sorti');
   for(const l of dep.liens||[]) if(scenes[l[0]]) apercu(scenes[l[0]]).catch(()=>{});
   V.occupe=true;
   anime(2300,k=>{const e=sortie(k);V.yaw=y1-38*(1-e);V.pitch=-6*(1-e);V.fov=108-28*e;V.hot=clamp((k-.55)*3,0,1)}).then(()=>{
@@ -1087,6 +1202,27 @@ async function demarrer(f){
 
 $('accueil').addEventListener('pointermove',e=>{if(calme||e.pointerType!=='mouse')return;
   $('accueil').style.setProperty('--mx',(e.clientX/innerWidth*2-1).toFixed(3));$('accueil').style.setProperty('--my',(e.clientY/innerHeight*2-1).toFixed(3))});
+
+/* ---- accueil : graduations de la rose et poussière dorée ---- */
+{ let d=''; for(let i=0;i<120;i++){const a=i*3*RAD,l=i%10===0?14:i%5===0?9:5;d+=`M${200+190*Math.sin(a)} ${200-190*Math.cos(a)}L${200+(190-l)*Math.sin(a)} ${200-(190-l)*Math.cos(a)}`} $('graduations').setAttribute('d',d); }
+(()=>{
+  const c=$('poussiere'), x=c.getContext('2d'); if(!x||calme) return;
+  let w=0,h=0,r=1; const P=[];
+  const dim=()=>{r=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)};
+  dim(); addEventListener('resize',dim);
+  for(let i=0;i<Math.min(90,Math.round(w*h/14000));i++) P.push({x:Math.random()*w,y:Math.random()*h,z:.3+Math.random()*.7,v:.08+Math.random()*.25,o:Math.random()*6.28});
+  (function f(t){
+    if($('accueil').classList.contains('sorti')) return;
+    requestAnimationFrame(f); x.clearRect(0,0,w,h);
+    const mx=+getComputedStyle($('accueil')).getPropertyValue('--mx')||0, my=+getComputedStyle($('accueil')).getPropertyValue('--my')||0;
+    for(const p of P){
+      p.y-=p.v*p.z; p.x+=Math.sin(t/2400+p.o)*.12; if(p.y<-10){p.y=h+10;p.x=Math.random()*w}
+      const a=(.25+.55*Math.abs(Math.sin(t/1600+p.o)))*p.z;
+      x.beginPath(); x.arc(p.x-mx*14*p.z,p.y-my*10*p.z,1.1*p.z+.3,0,6.283);
+      x.fillStyle=`rgba(226,198,144,${a.toFixed(3)})`; x.fill();
+    }
+  })(0);
+})();
 
 /* ---- reprise de session ---- */
 cadrer(true); langue();
