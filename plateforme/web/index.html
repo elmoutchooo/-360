@@ -273,10 +273,10 @@ body.cadree #aide{left:calc(var(--cx) + var(--cw)/2);top:calc(var(--cy) + var(--
 /* accueil : la page s'ouvre par un iris qui révèle la visite */
 .volet{display:none}
 #accueil{-webkit-mask-image:radial-gradient(circle at 50% 50%,#0000 var(--trou),#000 calc(var(--trou) + 1px));mask-image:radial-gradient(circle at 50% 50%,#0000 var(--trou),#000 calc(var(--trou) + 1px));background:var(--noir)}
-#accueil.sorti{--trou:150vmax;transition:--trou 1.5s cubic-bezier(.7,0,.2,1) .15s,visibility 0s linear 1.8s}
-#iris{position:fixed;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;border:1px solid var(--or);z-index:11;pointer-events:none;opacity:0}
-body.ouverture #iris{animation:iris 1.55s cubic-bezier(.7,0,.2,1) .15s both}
-@keyframes iris{0%{opacity:0;transform:scale(0)}12%{opacity:1}100%{opacity:0;transform:scale(160)}}
+#accueil.sorti{--trou:150vmax;transition:--trou 1.5s cubic-bezier(.7,0,.2,1) .4s,visibility 0s linear 2.05s}
+#iris{position:fixed;left:50%;top:50%;width:0;height:0;translate:-50% -50%;border-radius:50%;border:1.5px solid var(--or);box-shadow:0 0 24px rgba(200,100,62,.45),inset 0 0 24px rgba(200,100,62,.25);z-index:11;pointer-events:none;opacity:0}
+body.ouverture #iris{animation:iris 1.55s cubic-bezier(.7,0,.2,1) .4s both}
+@keyframes iris{0%{opacity:0;width:0;height:0}12%{opacity:1}100%{opacity:0;width:300vmax;height:300vmax}}
 #poussiere{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;animation:fondu 2.4s ease .4s forwards}
 @keyframes fondu{to{opacity:1}}
 .avant::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at calc(50% + var(--mx)*50%) calc(50% + var(--my)*50%),rgba(200,100,62,.10),#0000 70%);transition:background .2s}
@@ -344,8 +344,40 @@ body.cadree #balayage{border-radius:18px}
 #etiquette{transition:opacity .25s,scale .25s var(--doux);scale:.9}
 #etiquette.vu{scale:1}
 
+
+/* intro : écran d'ouverture (compteur, nom lettre à lettre, puis l'écran s'ouvre en deux) */
+#intro{position:fixed;inset:0;z-index:40;pointer-events:none;animation:secours 0s linear 7s forwards}
+@keyframes secours{to{visibility:hidden}}
+#intro .moitie{position:absolute;left:0;right:0;height:50.2%;background:var(--noir);transition:transform 1.15s cubic-bezier(.76,0,.18,1) .3s}
+#intro .h{top:0}#intro .b{bottom:0}
+#intro .h::after,#intro .b::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,#0000,var(--or),#0000);opacity:0;transition:opacity .3s ease .25s}
+#intro .h::after{bottom:0}#intro .b::after{top:0}
+#intro.fini .h{transform:translateY(-101%)}#intro.fini .b{transform:translateY(101%)}
+#intro.fini .h::after,#intro.fini .b::after{opacity:1}
+#intro .centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .45s ease,transform .8s var(--doux),filter .45s ease}
+#intro.fini .centre{opacity:0;transform:scale(1.06);filter:blur(6px)}
+#intro .mot{display:flex;overflow:hidden;padding:.1em 0 .1em .5em;font-family:var(--titre);font-size:clamp(30px,5.4vw,62px);letter-spacing:.5em;color:var(--ivoire);line-height:1}
+#intro .mot span{display:inline-block;transform:translateY(110%);animation:lettreI 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms + .15s)}
+#intro .mot .sav{color:var(--or);margin-left:.35em}
+@keyframes lettreI{to{transform:none}}
+#intro .ligne{position:relative;width:min(340px,64vw);height:1px;background:rgba(243,234,216,.12);overflow:hidden}
+#intro .ligne i{position:absolute;inset:0;background:var(--or);transform-origin:left;transform:scaleX(var(--p,0))}
+#intro .ligne i::after{content:"";position:absolute;right:0;top:-3px;width:40px;height:7px;background:radial-gradient(closest-side,var(--or2),#0000);filter:blur(1px)}
+#intro .bas{display:flex;justify-content:space-between;width:min(340px,64vw);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--pierre);opacity:0;animation:fondu .8s ease .5s forwards}
+#intro .pct{font-variant-numeric:tabular-nums;color:var(--or);letter-spacing:.2em}
+body:not(.pret) #accueil,body:not(.pret) #accueil *,body:not(.pret) #accueil *::before,body:not(.pret) #accueil *::after{animation-play-state:paused!important}
+/* sortie de l'accueil : le logo s'élève, le formulaire descend, puis l'iris s'ouvre */
+.avant{transition:opacity .5s ease .5s}
+#accueil.sorti .marque{transform:translateY(-34px) scale(.97);opacity:0;filter:blur(8px);transition:transform 1s var(--doux),opacity .7s ease .1s,filter .7s ease .1s}
+#accueil.sorti .sous{opacity:0;transform:translateY(-14px);transition:opacity .5s ease,transform .8s var(--doux)}
+#accueil.sorti #acces{transform:translateY(28px);opacity:0;transition:transform .8s var(--doux),opacity .5s ease}
+#accueil.sorti #rose{opacity:0;scale:1.25;transition:opacity 1s ease,scale 1.6s var(--doux)}
+#accueil.sorti #trace{opacity:0;transform:scale(1.08);transition:opacity .8s ease,transform 1.6s var(--doux)}
+#rose{transition:transform .9s var(--doux)}
+
 @media (prefers-reduced-motion:reduce){
   #accueil.sorti{transition:visibility 0s linear .3s;opacity:0}
+  #intro{display:none}
   #grain::before,#rose .tourne,#rose .tourne2{animation:none}
   *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
 }
@@ -353,6 +385,36 @@ body.cadree #balayage{border-radius:18px}
 </head>
 <body>
 
+<div id="intro" aria-hidden="true">
+  <div class="moitie h"></div><div class="moitie b"></div>
+  <div class="centre">
+    <div class="mot"><span style="--i:0">A</span><span style="--i:1">L</span><span style="--i:2">T</span><span style="--i:3">A</span><span style="--i:4">R</span><span style="--i:5">Y</span><span style="--i:6">S</span><span class="sav" style="--i:8">SAV</span></div>
+    <div class="ligne"><i></i></div>
+    <div class="bas"><span>Villa · 360°</span><span class="pct">000</span></div>
+  </div>
+</div>
+<script>
+/* intro : compte jusqu'à 100 pendant le chargement (polices, logo), puis ouvre l'écran */
+(function(){
+  const intro=document.getElementById('intro'), b=document.body;
+  const fin=()=>{if(b.classList.contains('pret'))return;intro.classList.add('fini');setTimeout(()=>b.classList.add('pret'),350);setTimeout(()=>intro.remove(),1700)};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){b.classList.add('pret');intro.remove();return}
+  let vu=false; try{vu=sessionStorage.getItem('altarys-intro')==='1';sessionStorage.setItem('altarys-intro','1')}catch(e){}
+  const duree=vu?900:2100, t0=performance.now(), barre=intro.querySelector('.ligne i'), pct=intro.querySelector('.pct');
+  let pret=false, p=0;
+  const logo=new Image(); logo.src='assets/logo.png';
+  Promise.all([document.fonts?document.fonts.ready:0,logo.decode?logo.decode().catch(()=>0):0]).then(()=>pret=true);
+  setTimeout(()=>pret=true,4000);
+  (function pas(t){
+    const k=Math.min(1,(t-t0)/duree), cible=pret?k:Math.min(k,.9);
+    p+=(1-Math.pow(1-cible,3)-p)*.18;
+    barre.style.setProperty('--p',p.toFixed(4)); pct.textContent=String(Math.round(p*100)).padStart(3,'0');
+    if(pret&&k>=1&&p>.995){barre.style.setProperty('--p',1);pct.textContent='100';setTimeout(fin,180);return}
+    requestAnimationFrame(pas);
+  })(t0);
+  setTimeout(fin,6500);
+})();
+</script>
 <canvas id="scene" aria-label="Visite à 360° de la villa"></canvas>
 <div id="grain" aria-hidden="true"></div><div id="balayage" aria-hidden="true"></div><div id="curseur" aria-hidden="true"></div><div id="iris" aria-hidden="true"></div>
 <div class="voile haut"></div><div class="voile bas"></div>
