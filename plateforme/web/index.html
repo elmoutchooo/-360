@@ -578,7 +578,8 @@ $('quitter').addEventListener('click',async()=>{try{await appel('POST','/api/sor
    ===================================================================== */
 const cv=$('scene');
 let gl, U={}, gl2=false, maxTex=4096;
-const V={yaw:0,pitch:0,fov:80,vy:0,vp:0,mix:0,zA:1,zB:1,offB:0,hot:0,survol:-1,occupe:false,vit:0};
+const fovBase=()=>innerWidth>=innerHeight?98:96;   // vue large : la photo n'est pas agrandie au-delà de sa définition
+const V={yaw:0,pitch:0,fov:fovBase(),vy:0,vp:0,mix:0,zA:1,zB:1,offB:0,hot:0,survol:-1,occupe:false,vit:0};
 let dernierGeste=performance.now();
 let texA=null, texB=null, W=1, H=1, sx=1, sy=1;
 
@@ -988,7 +989,7 @@ addEventListener('pointerup',()=>curseurEl.classList.remove('tire'));
 $('boussole').addEventListener('click',()=>{
   if(V.occupe||!courante) return; dernierGeste=performance.now();
   const y0=V.yaw,dy=ecart(V.yaw,courante.yaw||0),p0=V.pitch,f0=V.fov;
-  anime(900,k=>{const e=doux(k);V.yaw=y0+dy*e;V.pitch=p0*(1-e);V.fov=f0+(80-f0)*e});
+  anime(900,k=>{const e=doux(k);V.yaw=y0+dy*e;V.pitch=p0*(1-e);V.fov=f0+(fovBase()-f0)*e});
 });
 function rendu(t){
   requestAnimationFrame(rendu);
@@ -1057,7 +1058,7 @@ cv.addEventListener('pointermove',e=>{
   if(V.occupe) return;
   if(glisse.ids.size===2){
     const [a,b]=[...glisse.ids.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
-    if(glisse.pince) V.fov=clamp(V.fov*glisse.pince/d,38,105);
+    if(glisse.pince) V.fov=clamp(V.fov*glisse.pince/d,38,118);
     glisse.pince=d;glisse.bouge=99;return;
   }
   glisse.bouge+=Math.abs(dx)+Math.abs(dy);
@@ -1084,14 +1085,14 @@ function lache(e){
   }
 }
 cv.addEventListener('pointerup',lache);cv.addEventListener('pointercancel',lache);
-cv.addEventListener('wheel',e=>{e.preventDefault();dernierGeste=performance.now();if(!V.occupe)V.fov=clamp(V.fov+e.deltaY*.04,38,105)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();dernierGeste=performance.now();if(!V.occupe)V.fov=clamp(V.fov+e.deltaY*.04,38,118)},{passive:false});
 addEventListener('keydown',e=>{
   dernierGeste=performance.now();
   if(!courante||e.target.matches('input,select')) return;
   const k={ArrowLeft:[-1.2,0],ArrowRight:[1.2,0],ArrowUp:[0,.9],ArrowDown:[0,-.9]}[e.key];
   if(k){V.vy=k[0];V.vp=k[1];e.preventDefault()}
-  if(e.key==='+'||e.key==='=') V.fov=clamp(V.fov-5,38,105);
-  if(e.key==='-') V.fov=clamp(V.fov+5,38,105);
+  if(e.key==='+'||e.key==='=') V.fov=clamp(V.fov-5,38,118);
+  if(e.key==='-') V.fov=clamp(V.fov+5,38,118);
   if(e.key==='Escape') tiroir(false);
   if(e.key==='Backspace'){e.preventDefault();retour()}
 });
@@ -1190,12 +1191,12 @@ async function demarrer(f){
   poserCercles(dep); poserMarques(dep); titrer(dep); majDemandes();
   if(innerWidth>900&&fiche.plan&&visite.scenes.some(s=>s.plan)) $('plan').hidden=false;
   const y1=dep.yaw||0;
-  V.yaw=y1-(calme?0:38); V.pitch=calme?0:-6; V.fov=calme?80:108; V.hot=0;
+  V.yaw=y1-(calme?0:38); V.pitch=calme?0:-6; V.fov=fovBase()+(calme?0:16); V.hot=0;
   cv.classList.add('vu'); document.body.classList.add('visite');
   document.body.classList.add('ouverture'); $('accueil').classList.add('sorti');
   for(const l of dep.liens||[]) if(scenes[l[0]]) apercu(scenes[l[0]]).catch(()=>{});
   V.occupe=true;
-  anime(2300,k=>{const e=sortie(k);V.yaw=y1-38*(1-e);V.pitch=-6*(1-e);V.fov=108-28*e;V.hot=clamp((k-.55)*3,0,1)}).then(()=>{
+  anime(2300,k=>{const e=sortie(k);V.yaw=y1-38*(1-e);V.pitch=-6*(1-e);V.fov=fovBase()+16*(1-e);V.hot=clamp((k-.55)*3,0,1)}).then(()=>{
     V.occupe=false; if(!aideVue){$('aide').classList.add('vu');setTimeout(masquerAide,5200)}
   });
 }
