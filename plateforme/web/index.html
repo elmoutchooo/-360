@@ -734,7 +734,7 @@ let attente=0;
 const charge=n=>{attente+=n;$('charge').classList.toggle('actif',attente>0)};
 
 function image(url){return new Promise((ok,ko)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=ko;i.src=url})}
-function chemin(sc,q,v){return fiche.base+(v||visite).dossier+'/'+sc.id+'_'+q+'.jpg'}
+function chemin(sc,q,v){return fiche.base+(v||visite).dossier+'/'+sc.id+'_'+q+'.jpg'+(sc.v?'?v='+sc.v:'')}
 function entree(sc,v){const k=(v||visite).dossier+sc.id;let c=cache.get(k);if(!c){c={};cache.set(k,c)}return c}
 function apercu(sc,v){const c=entree(sc,v);
   return c.pPv||(c.pPv=image(chemin(sc,'pv',v)).then(i=>c.pv=texture(i)))}

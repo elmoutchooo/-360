@@ -621,7 +621,7 @@ void main(){
 async function pageVisite(id){
   let V=await api('GET','/api/admin/visites/'+id), courant=null, v360=null, pose=null, selC=-1, envoi=false, mode='cercle';
   const prets=()=>V.scenes.filter(s=>s.pret), scene=()=>V.scenes.find(s=>s.id===courant);
-  const img=(s,q)=>V.base+s.sid+'_'+q+'.jpg';
+  const img=(s,q)=>V.base+s.sid+'_'+q+'.jpg'+(s.v?'?v='+s.v:'');
 
   /* -- réglages de la visite */
   const reglages=h('form',{class:'grille',onsubmit:e=>e.preventDefault()},

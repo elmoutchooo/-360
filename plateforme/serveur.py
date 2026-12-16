@@ -90,7 +90,12 @@ class Erreur(Exception):
 def scene_json(s):
     return {"id": s["id"], "sid": s["sid"], "nom": s["nom"], "yaw": s["yaw"], "ordre": s["ordre"],
             "liens": json.loads(s["liens"] or "[]"), "hd": bool(s["hd"]), "pret": bool(s["pret"]),
-            "infos": json.loads(s["infos"] or "[]"), "plan": [s["px"], s["py"]] if s["px"] is not None else None}
+            "infos": json.loads(s["infos"] or "[]"), "plan": [s["px"], s["py"]] if s["px"] is not None else None,
+            "v": version_photo(dossier_visite(s["visite_id"]), str(s["visite_id"]), s["sid"])}
+
+def dossier_visite(visite_id):
+    x = q1("SELECT villas.dossier FROM visites JOIN villas ON villas.id=visites.villa_id WHERE visites.id=?", visite_id)
+    return x["dossier"] if x else ""
 
 def plan_url(villa): return "/media/%s/plan.jpg?v=%d" % (villa["dossier"], villa["plan"]) if villa["plan"] else None
 
@@ -106,6 +111,14 @@ def reclam_json(x):
 def reclams_client(villa_id):
     return [reclam_json(x) for x in q("SELECT * FROM reclamations WHERE villa_id=? ORDER BY cree DESC, id DESC", villa_id)]
 
+def version_photo(dossier, visite, sid):
+    """Change dès qu'une photo de l'espace est remplacée : le navigateur, qui garde les photos un an, recharge alors la nouvelle."""
+    v = 0
+    for x in ("pv", "lo", "hi"):
+        try: v = max(v, int(os.path.getmtime(os.path.join(MEDIA, dossier, visite, "%s_%s.jpg" % (sid, x)))))
+        except OSError: pass
+    return v
+
 def fiche_client(villa):
     visites = []
     for v in q("SELECT * FROM visites WHERE villa_id=? AND publie=1 ORDER BY date, id", villa["id"]):
@@ -114,7 +127,7 @@ def fiche_client(villa):
         ids = {s["sid"] for s in sc}
         visites.append({"date": v["date"], "dossier": str(v["id"]), "etape": v["etape"] or None,
                         "avancement": v["avancement"], "phase": v["phase"] or 0, "depart": v["depart"] if v["depart"] in ids else sc[0]["sid"],
-                        "scenes": [{"id": s["sid"], "nom": s["nom"], "yaw": s["yaw"], "hd": bool(s["hd"]),
+                        "scenes": [{"id": s["sid"], "nom": s["nom"], "yaw": s["yaw"], "hd": bool(s["hd"]), "v": version_photo(villa["dossier"], str(v["id"]), s["sid"]),
                                     "infos": json.loads(s["infos"] or "[]"), "plan": [s["px"], s["py"]] if s["px"] is not None else None,
                                     "liens": [l for l in json.loads(s["liens"] or "[]") if l[0] in ids]} for s in sc]})
     return {"villa": {"nom": villa["nom"]}, "base": "/media/" + villa["dossier"] + "/", "visites": visites, "plan": plan_url(villa),
