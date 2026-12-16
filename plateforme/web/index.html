@@ -506,7 +506,7 @@ const TETE1='precision highp float;\nvarying vec2 vP;\n#define LOD(s,uv,l) textu
 const TETE2='#version 300 es\nprecision highp float;\n#define GL2 1\nin vec2 vP;\nout vec4 sortie;\n#define LOD(s,uv,l) textureLod(s,uv,l)\n#define GRAD(s,uv,x,y) textureGrad(s,uv,x,y)\n#define SORTIE sortie\n';
 const FS=`
 uniform sampler2D uA,uB;
-uniform float uYaw,uPitch,uTanA,uTanB,uOffB,uMix,uTime,uHotA,uPx,uVit,uCoupe;
+uniform float uYaw,uPitch,uTanA,uTanB,uOffB,uMix,uTime,uHotA,uPx,uVit,uCoupe,uGA,uGB;
 uniform vec2 uS,uTA,uTB; uniform vec3 uHot[8]; uniform int uN; uniform int uSurvol;
 const float PI=3.14159265359;
 vec3 rayon(float t,float yaw){
@@ -522,9 +522,17 @@ vec3 net(sampler2D t,vec2 uv,vec2 n,float k){   // photo agrandie : bicubique (C
   vec3 r=(LOD(t,vec2(a.x,a.y),0.).rgb*w0.x+LOD(t,vec2(b.x,a.y),0.).rgb*w12.x+LOD(t,vec2(c.x,a.y),0.).rgb*w3.x)*w0.y
         +(LOD(t,vec2(a.x,b.y),0.).rgb*w0.x+LOD(t,vec2(b.x,b.y),0.).rgb*w12.x+LOD(t,vec2(c.x,b.y),0.).rgb*w3.x)*w12.y
         +(LOD(t,vec2(a.x,c.y),0.).rgb*w0.x+LOD(t,vec2(b.x,c.y),0.).rgb*w12.x+LOD(t,vec2(c.x,c.y),0.).rgb*w3.x)*w3.y;
+  // anti-halo : le résultat reste entre le plus sombre et le plus clair des 4 pixels voisins
+  vec2 q=p1*e;
+  vec3 t0=LOD(t,q,0.).rgb, t1=LOD(t,q+vec2(e.x,0.),0.).rgb, t2=LOD(t,q+vec2(0.,e.y),0.).rgb, t3=LOD(t,q+e,0.).rgb;
+  vec3 lo=min(min(t0,t1),min(t2,t3)), hi=max(max(t0,t1),max(t2,t3));
+  r=clamp(r,lo,hi);
   if(k<.01) return r;
-  vec3 v=(LOD(t,uv+vec2(e.x,0.),0.).rgb+LOD(t,uv-vec2(e.x,0.),0.).rgb+LOD(t,uv+vec2(0.,e.y),0.).rgb+LOD(t,uv-vec2(0.,e.y),0.).rgb)*.25;
-  return clamp(r+(r-v)*k,0.,1.);
+  // contours renforcés sans auréole ni grain : bornés par les voisins, plus doux là où la photo est déjà très contrastée
+  vec3 v=(t0+t1+t2+t3)*.25;
+  float amp=dot(hi-lo,vec3(.33));
+  k*=1.-smoothstep(.08,.35,amp);
+  return clamp(r+(r-v)*k,lo,hi);
 }
 // lecture adaptée : px = texels de photo par pixel d'écran (>1 : photo plus fine que l'écran)
 vec3 lire(sampler2D t,vec2 uv,vec2 n,vec2 gx,vec2 gy,float px){
@@ -533,6 +541,15 @@ vec3 lire(sampler2D t,vec2 uv,vec2 n,vec2 gx,vec2 gy,float px){
   vec3 b=net(t,uv,n,clamp((m-1.)*.45,0.,.42));
   if(px<=.85) return b;
   return mix(b,GRAD(t,uv,gx,gy).rgb,smoothstep(.85,1.15,px));
+}
+// finition : exposition adaptée à chaque photo (g < 1 éclaire une photo sombre), légère courbe et couleurs un peu plus vivantes
+vec3 finir(vec3 c,float g){
+  const vec3 Y=vec3(.2126,.7152,.0722);
+  float l=max(dot(c,Y),1e-4), l2=pow(l,g);
+  l2=mix(l2,l2*l2*(3.-2.*l2),.1);
+  c*=l2/l;
+  c=mix(vec3(dot(c,Y)),c,1.06);
+  return clamp(c,0.,1.);
 }
 float bande(float d,float a,float b,float w){return smoothstep(a-w,a+w,d)*(1.-smoothstep(b-w,b+w,d));}
 void main(){
@@ -548,12 +565,13 @@ void main(){
   vec3 col;
   if(uCoupe>-1.5&&vP.x<uCoupe){                // comparaison : autre visite à gauche
     vec2 uv=eq(rayon(uTanA,uYaw+uOffB));
-    col=lire(uB,uv,uTB,gx,gy,max(length(gx*uTB),length(gy*uTB)));
+    col=finir(lire(uB,uv,uTB,gx,gy,max(length(gx*uTB),length(gy*uTB))),uGB);
   } else {
-    if(uVit<=.01) col=lire(uA,uvA,uTA,gx,gy,pxA);
+    if(uVit<=.01) col=finir(lire(uA,uvA,uTA,gx,gy,pxA),uGA);
     else{   // filé vers l'avant pendant la marche
       float l=max(log2(pxA),0.);
       col=(LOD(uA,uvA,l).rgb+LOD(uA,eq(rayon(uTanA*(1.-.045*uVit),uYaw)),l).rgb+LOD(uA,eq(rayon(uTanA*(1.-.09*uVit),uYaw)),l).rgb+LOD(uA,eq(rayon(uTanA*(1.-.14*uVit),uYaw)),l).rgb)*.25;
+      col=finir(col,uGA);
     }
     // points de passage, dessinés à plat sur le sol (perspective exacte)
     if(uHotA>.002&&dA.y<-.035){
@@ -577,7 +595,7 @@ void main(){
     }
     if(uMix>.002){
       vec2 uvB=eq(rayon(uTanB,uYaw+uOffB)), k=vec2(uTanB/uTanA);
-      col=mix(col,lire(uB,uvB,uTB,gx*k.x,gy*k.y,max(length(gx*uTB),length(gy*uTB))*k.x),uMix);
+      col=mix(col,finir(lire(uB,uvB,uTB,gx*k.x,gy*k.y,max(length(gx*uTB),length(gy*uTB))*k.x),uGB),uMix);
     }
   }
   col*=1.-.12*dot(vP,vP)*.5;
@@ -598,7 +616,7 @@ function initGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  for(const n of ['uA','uB','uYaw','uPitch','uTanA','uTanB','uOffB','uMix','uTime','uHotA','uPx','uVit','uCoupe','uS','uTA','uTB','uHot','uN','uSurvol']) U[n]=gl.getUniformLocation(p,n);
+  for(const n of ['uA','uB','uYaw','uPitch','uTanA','uTanB','uOffB','uMix','uTime','uHotA','uPx','uVit','uCoupe','uGA','uGB','uS','uTA','uTB','uHot','uN','uSurvol']) U[n]=gl.getUniformLocation(p,n);
   gl.uniform1i(U.uA,0);gl.uniform1i(U.uB,1);
   maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE);
   aniso=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
@@ -610,6 +628,7 @@ function taille(){
   W=Math.round(cv.clientWidth*r);H=Math.round(cv.clientHeight*r);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const asp=W/H; sx=asp>=1?asp:1; sy=asp>=1?1:1/asp;
+  if(sy>1.45){sx*=1.45/sy;sy=1.45}       // téléphone en portrait : champ vertical limité, sinon plafond et sol déformés
   if(gl) gl.viewport(0,0,W,H);
 }
 /* ---- cadre : la vue se réduit quand la photo n'a pas assez de pixels pour remplir l'écran nettement ---- */
@@ -660,8 +679,19 @@ function texture(img){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,rep?gl.REPEAT:gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   if(aniso&&mip) gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,anisoMax);
-  t.w=img.width; t.h=img.height;
+  t.w=img.width; t.h=img.height; t.g=expo(img);
   return t;
+}
+/* exposition : une photo sombre (intérieur peu éclairé) est éclairée en douceur, jamais assombrie */
+function expo(img){
+  try{
+    const c=document.createElement('canvas');c.width=64;c.height=32;
+    const x=c.getContext('2d');x.drawImage(img,0,0,64,32);
+    const d=x.getImageData(0,6,64,20).data; let m=0;       // bande centrale : sans le plafond ni le sol tout proches
+    for(let i=0;i<d.length;i+=4) m+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
+    m/=d.length/4;
+    return m>.02?clamp(Math.log(.44)/Math.log(m),.8,1):1;
+  }catch(e){return 1}
 }
 const tanBase=()=>Math.tan(V.fov*RAD/2);
 /* zoom : on n'agrandit jamais la photo au point de voir ses pixels (au plus 2,4 px d'écran par pixel de photo) */
@@ -961,7 +991,7 @@ function rendu(t){
   gl.uniform1f(U.uTanA,tb*V.zA);gl.uniform1f(U.uTanB,tb*V.zB);
   gl.uniform1f(U.uOffB,(enCmp?V.cmpOff:V.offB)*RAD);gl.uniform1f(U.uMix,V.mix);gl.uniform1f(U.uCoupe,enCmp?V.coupe*2-1:-2);
   gl.uniform1f(U.uTime,calme?0:t/1000);gl.uniform1f(U.uHotA,V.hot);gl.uniform1f(U.uVit,V.vit);
-  gl.uniform1f(U.uPx,2/H*sy);gl.uniform2f(U.uS,sx,sy);gl.uniform2f(U.uTA,texA.w||2048,texA.h||1024);gl.uniform2f(U.uTB,tB.w||2048,tB.h||1024);gl.uniform1i(U.uSurvol,V.survol);
+  gl.uniform1f(U.uPx,2/H*sy);gl.uniform2f(U.uS,sx,sy);gl.uniform2f(U.uTA,texA.w||2048,texA.h||1024);gl.uniform1f(U.uGA,texA.g||1);gl.uniform1f(U.uGB,tB.g||1);gl.uniform2f(U.uTB,tB.w||2048,tB.h||1024);gl.uniform1i(U.uSurvol,V.survol);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   if(halo&&cadre.w<innerWidth&&t-haloT>110){haloT=t;try{halo.drawImage(cv,0,0,amb.width,amb.height)}catch(e){halo=null}}
   etiqueter(); marquer();
