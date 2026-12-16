@@ -700,6 +700,9 @@ function fovMin(){
   const tmin=(cv.clientHeight/2)/(sy*2.4*n/(2*Math.PI));
   return clamp(2*Math.atan(tmin)/RAD,38,80);
 }
+/* le bas de la vue s'arrête avant le pied de la caméra (posé sous l'appareil, à moins de 20° de la verticale) */
+const SOL=70;
+function pitchMin(){return Math.atan(tanBase()*sy)/RAD-SOL}
 const zoomer=f=>{V.fov=clamp(f,fovMin(),105)};
 
 /* ---- géométrie : écran <-> direction <-> sol ---- */
@@ -987,6 +990,7 @@ function rendu(t){
   const enCmp=V.coupe!=null&&texC, tB=enCmp?texC:(texB||texA);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tB);
   const tb=tanBase();
+  V.pitch=Math.max(V.pitch,pitchMin());
   gl.uniform1f(U.uYaw,V.yaw*RAD);gl.uniform1f(U.uPitch,V.pitch*RAD);
   gl.uniform1f(U.uTanA,tb*V.zA);gl.uniform1f(U.uTanB,tb*V.zB);
   gl.uniform1f(U.uOffB,(enCmp?V.cmpOff:V.offB)*RAD);gl.uniform1f(U.uMix,V.mix);gl.uniform1f(U.uCoupe,enCmp?V.coupe*2-1:-2);
