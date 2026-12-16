@@ -39,6 +39,15 @@ docker run -d --name altarys -p 8080:8080 -v altarys-data:/data altarys-sav
 - Render : *New → Web Service → Docker*, ajouter un *Disk* monté sur `/data`.
 - Fly.io : `fly launch`, puis `fly volumes create data` et `[mounts] source="data" destination="/data"`.
 
+### Adresse en ligne : sav.altaryslittlemountain.com
+
+`render.yaml` décrit le service Render (Docker, disque `/data`, domaine `sav.altaryslittlemountain.com`).
+
+1. Render : *New → Blueprint*, choisir ce repo : le service `altarys-sav` est créé avec son disque.
+2. Namecheap : *Domain List → altaryslittlemountain.com → Manage → Advanced DNS → Add new record* :
+   `CNAME Record` · Host `sav` · Value `altarys-sav.onrender.com` (l'adresse `.onrender.com` affichée par Render) · TTL Automatic.
+3. Render : *Settings → Custom Domains* → *Verify*. Le certificat HTTPS est fourni automatiquement.
+
 ### Sur un VPS sans Docker
 
 ```sh
@@ -49,7 +58,7 @@ ALTARYS_PROXY=1 python3 serveur.py --port 8080
 puis HTTPS avec Caddy (`/etc/caddy/Caddyfile`) :
 
 ```
-sav.mondomaine.com {
+sav.altaryslittlemountain.com {
     reverse_proxy 127.0.0.1:8080
 }
 ```

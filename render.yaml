@@ -1,0 +1,20 @@
+# Déploiement Render : sav.altaryslittlemountain.com
+services:
+  - type: web
+    name: altarys-sav
+    runtime: docker
+    plan: starter            # le disque permanent demande un plan payant
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: ALTARYS_DONNEES
+        value: /data
+      - key: ALTARYS_PROXY
+        value: "1"
+    disk:
+      name: altarys-data
+      mountPath: /data
+      sizeGB: 5
+    domains:
+      - sav.altaryslittlemountain.com
